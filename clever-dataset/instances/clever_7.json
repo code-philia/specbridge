@@ -1,0 +1,1928 @@
+{
+  "schema": "clever-dataset-review/v1",
+  "task_id": "clever_7",
+  "problem_id": 7,
+  "source": {
+    "dataset": "clever-improved",
+    "file": "clever-improving/CleverDataset/ImprovedMickey/Problem7.lean",
+    "sha256": "911ca593f7ca917c18c83e8f11d34524da0a3cfbd078f58ca4b9cf2d940345df",
+    "lean_source": "import CleverImports\n\n/-\nFunction: def filter_by_substring(strings: List[str], substring: str) -> List[str]\n\nKeep every string that contains the given substring, in input order and with\nduplicates preserved.\n\nPublic examples\nfilter_by_substring([], \"a\") → []\nfilter_by_substring([\"abc\", \"bacd\", \"cde\", \"array\"], \"a\") → [\"abc\", \"bacd\", \"array\"]\n-/\n\nnamespace P007\n\nnamespace Spec\n\ndef precondition (strings : List String) (substring : String) : Prop := True\n\ndef postcondition\n    (strings : List String)\n    (substring : String)\n    (h_pre : precondition strings substring)\n    (implementation :\n      (strings : List String) →\n      (substring : String) →\n      (h_pre : precondition strings substring) →\n      List String)\n    (result : List String) : Prop :=\n  result = strings.filter (fun s => s.containsSubstr substring)\n\ndef problem_spec\n    (implementation : List String → String → List String)\n    (strings : List String)\n    (substring : String) : Prop :=\n  ∀ h_pre : precondition strings substring,\n    postcondition strings substring h_pre\n      (fun strings substring _ => implementation strings substring)\n      (implementation strings substring)\n\nend Spec\n\nnamespace Impl\n\ndef implementation (strings : List String) (substring : String) : List String :=\n  strings.filter (fun s => s.containsSubstr substring)\n\nend Impl\n\nnamespace Proof\n\ntheorem correctness (strings : List String) (substring : String) :\n    Spec.problem_spec Impl.implementation strings substring := by\n  intro h_pre\n  rfl\n\nend Proof\n\nend P007\n"
+  },
+  "generated_evaluation": {
+    "dataset": "StandardProgramTests",
+    "file": "clever-improving/CleverDataset/StandardProgramTests/evaluation/Problem7.json",
+    "present": true,
+    "schema": "python-reference-evaluation-v1",
+    "complete": true,
+    "target_per_polarity": 20,
+    "positive_count": 20,
+    "negative_count": 20,
+    "evaluation": {
+      "schema": "python-reference-evaluation-v1",
+      "problem_id": 7,
+      "function": "filter_by_substring",
+      "reference_problem_id": 7,
+      "reference_sha256": "5d6aa131b9692989db050cecd2d4958f5a7b1427749e1e07cf6406fa0f6a9e02",
+      "reference_mapping_reason": null,
+      "source_cases_sha256": "95a4c603f5c3c8b1b36155369261dbcfce7df7646faa2c0b82165f78bddf68a6",
+      "label_rule": "candidate_output == reference(*deepcopy(inputs)) using Python equality",
+      "lean_output_type_hint": "List String",
+      "value_format": "tagged Python runtime values; decode with export_evaluation.decode",
+      "target_per_polarity": 20,
+      "complete": true,
+      "positive": [
+        {
+          "input_id": "a16853cd6c3eb1b0182896fd68caadc2f78c1a9d9bb79de8a1d5f3112279912f",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "apple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "apple"
+              },
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:positive:001",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "apple"
+              },
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "77625f0162af785fd93fc698233484ad854b546b9bb00b24f0472d09efbf2cac",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": []
+              },
+              {
+                "type": "str",
+                "value": "needle"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "7:positive:002",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "2e48a4d35e4cedafd4d2f91e02069bdc7884a491c3ab78ccec462ec87a0b9ce3",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": ""
+                  },
+                  {
+                    "type": "str",
+                    "value": "a"
+                  },
+                  {
+                    "type": "str",
+                    "value": "aa"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "a"
+              },
+              {
+                "type": "str",
+                "value": "aa"
+              }
+            ]
+          },
+          "case_id": "7:positive:003",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "a"
+              },
+              {
+                "type": "str",
+                "value": "aa"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "95ae952ed50910f1fe52f431a3309473c635c0f9ce14db61e81ff3e3091d5506",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "apple"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              },
+              {
+                "type": "str",
+                "value": "apple"
+              }
+            ]
+          },
+          "case_id": "7:positive:004",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              },
+              {
+                "type": "str",
+                "value": "apple"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "c0ad5ff25d937d05fd7adb6c8d2a21f78a7831a8470402576755886ed69dc9f1",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": ""
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:positive:005",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "f073aeb1a21c8b38903615765def491eb8ed4c92b1af8483e46f846204e06379",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "a"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:positive:006",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "95184cc16d1b4911f81dc679967304b24b44cc34e0e0e413f3db03f4a9d876d4",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "b"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:positive:007",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "a6f8e34cdb01220ef20e597646ad2fee14970a067f7952c986b574b99145877f",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "c"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:positive:008",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "e7684886da46e9df8e183899a430746ff0fd41634d5075fa256e3d6c3617f9ad",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "d"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:positive:009",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "d31ce94d3c3523fb9dcca7ff336751bc98618d59837c121a0d81cbd0e3dbddea",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "aa"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:positive:010",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "914b50026993734e82ab78bbb23e5ce61e36847fa947615592f31cc379edd9fb",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "ab"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:positive:011",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "f150742d5bb54bc2bbf5dd8a8c894ce3b22682268f5a1547aa27c4160740839d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "ba"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:positive:012",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "035226f9e9bfd8d9f94d6909afd0d7d7c0ea46508864171c0dcbce33be1b4701",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "abc"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:positive:013",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "d89ee607e2718f066a5308dcb2df3d67fe1ffc517c095da402291fbb8bceb420",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "hello"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:positive:014",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "88524d964feb29a9453c429fd530729a1ce4d83ddf2563df3c49f01529c417de",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "0"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:positive:015",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "7f347519ac37d17a645702e582da69aa54aa5c0d9f7456f9b677933b60ea441a",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "1"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:positive:016",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "e85dad2d592e7ef65d80ad56f08d2d6d646660347e3c5e1510740c6704270b2d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "00"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:positive:017",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "f31c2db89bbd1698ffbb737a41f167aa8f1b11296cb9de4bfa75bbad6d02625c",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "01"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:positive:018",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "8ec4b3c93b9d866c809709988463801000400cb809cd546dc7c4b604a1534c46",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "10"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:positive:019",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "251ff6fdfd47ba8b313ae8118ac12602f63b22911de038b7d27ce5edabb902c3",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "11"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:positive:020",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "expected_label": true
+        }
+      ],
+      "negative": [
+        {
+          "input_id": "a16853cd6c3eb1b0182896fd68caadc2f78c1a9d9bb79de8a1d5f3112279912f",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "apple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "apple"
+              },
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:negative:001",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "apple"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "77625f0162af785fd93fc698233484ad854b546b9bb00b24f0472d09efbf2cac",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": []
+              },
+              {
+                "type": "str",
+                "value": "needle"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "7:negative:002",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "__oracle_mutant__"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "2e48a4d35e4cedafd4d2f91e02069bdc7884a491c3ab78ccec462ec87a0b9ce3",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": ""
+                  },
+                  {
+                    "type": "str",
+                    "value": "a"
+                  },
+                  {
+                    "type": "str",
+                    "value": "aa"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "a"
+              },
+              {
+                "type": "str",
+                "value": "aa"
+              }
+            ]
+          },
+          "case_id": "7:negative:003",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "95ae952ed50910f1fe52f431a3309473c635c0f9ce14db61e81ff3e3091d5506",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "apple"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              },
+              {
+                "type": "str",
+                "value": "apple"
+              }
+            ]
+          },
+          "case_id": "7:negative:004",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "c0ad5ff25d937d05fd7adb6c8d2a21f78a7831a8470402576755886ed69dc9f1",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": ""
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:negative:005",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "f073aeb1a21c8b38903615765def491eb8ed4c92b1af8483e46f846204e06379",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "a"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:negative:006",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "95184cc16d1b4911f81dc679967304b24b44cc34e0e0e413f3db03f4a9d876d4",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "b"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:negative:007",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "a6f8e34cdb01220ef20e597646ad2fee14970a067f7952c986b574b99145877f",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "c"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:negative:008",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "e7684886da46e9df8e183899a430746ff0fd41634d5075fa256e3d6c3617f9ad",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "d"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:negative:009",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "d31ce94d3c3523fb9dcca7ff336751bc98618d59837c121a0d81cbd0e3dbddea",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "aa"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:negative:010",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "914b50026993734e82ab78bbb23e5ce61e36847fa947615592f31cc379edd9fb",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "ab"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:negative:011",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "f150742d5bb54bc2bbf5dd8a8c894ce3b22682268f5a1547aa27c4160740839d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "ba"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:negative:012",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "035226f9e9bfd8d9f94d6909afd0d7d7c0ea46508864171c0dcbce33be1b4701",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "abc"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:negative:013",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "d89ee607e2718f066a5308dcb2df3d67fe1ffc517c095da402291fbb8bceb420",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "hello"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:negative:014",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "88524d964feb29a9453c429fd530729a1ce4d83ddf2563df3c49f01529c417de",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "0"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:negative:015",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "7f347519ac37d17a645702e582da69aa54aa5c0d9f7456f9b677933b60ea441a",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "1"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:negative:016",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "e85dad2d592e7ef65d80ad56f08d2d6d646660347e3c5e1510740c6704270b2d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "00"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:negative:017",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "f31c2db89bbd1698ffbb737a41f167aa8f1b11296cb9de4bfa75bbad6d02625c",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "01"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:negative:018",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "8ec4b3c93b9d866c809709988463801000400cb809cd546dc7c4b604a1534c46",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "10"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:negative:019",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "251ff6fdfd47ba8b313ae8118ac12602f63b22911de038b7d27ce5edabb902c3",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "11"
+                  },
+                  {
+                    "type": "str",
+                    "value": "maple"
+                  },
+                  {
+                    "type": "str",
+                    "value": "pear"
+                  }
+                ]
+              },
+              {
+                "type": "str",
+                "value": "ple"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "maple"
+              }
+            ]
+          },
+          "case_id": "7:negative:020",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        }
+      ],
+      "rejected": []
+    }
+  },
+  "review_notes": [
+    "expected_label is defined by pinned Python reference equality",
+    "generated evaluation labels are not Lean reference proofs",
+    "type-incompatible values must remain UNKNOWN in Lean-based metrics"
+  ],
+  "standard_program": {
+    "dataset": "StandardProgramTests/reference_python",
+    "file": "clever-improving/CleverDataset/StandardProgramTests/reference_python/7.py",
+    "problem_id": 7,
+    "sha256": "878c05feb92f2fcb771215b38ee66e34d098353b7dd70026241f895536eeb969",
+    "python_source": "from typing import List\n\n\ndef filter_by_substring(strings: List[str], substring: str) -> List[str]:\n    \"\"\"Filter an input list of strings only for ones that contain given substring\n    >>> filter_by_substring([], 'a')\n    []\n    >>> filter_by_substring(['abc', 'bacd', 'cde', 'array'], 'a')\n    ['abc', 'bacd', 'array']\n    \"\"\"\n    return [x for x in strings if substring in x]\n",
+    "mapping_reason": null
+  }
+}

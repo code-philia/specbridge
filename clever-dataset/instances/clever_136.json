@@ -1,0 +1,1779 @@
+{
+  "schema": "clever-dataset-review/v1",
+  "task_id": "clever_136",
+  "problem_id": 136,
+  "source": {
+    "dataset": "clever-improved",
+    "file": "clever-improving/CleverDataset/ImprovedMickey/Problem136.lean",
+    "sha256": "b28e63ad65dd80ab032d09663b25e6a4d3c330221d629486da8d44ad92f7ddde",
+    "lean_source": "import CleverImports\n\n/-\nFunction: def largest_smallest_integers(lst: List[int]) -> Tuple[ Optional[Int], Optional[Int] ]\n\nCreate a function that returns a tuple (a, b), where 'a' is\nthe largest of negative integers, and 'b' is the smallest\nof positive integers in a list.\nIf there is no negative or positive integers, return them as None.\n-/\n\nnamespace P136\n\nnamespace Spec\n\n-- Ground-truth specification\n\ndef precondition\n    (lst : List Int) : Prop :=\n  True\n\ndef postcondition\n    (lst : List Int)\n    (h_pre : precondition lst)\n    (implementation :\n      (lst : List Int) →\n      (h_pre : precondition lst) →\n      Option Int × Option Int)\n    (result : Option Int × Option Int) : Prop :=\n  (match result.1 with\n    | none => ¬ (∃ i, i ∈ lst ∧ i < 0)\n    | some a => a < 0 ∧ a ∈ lst ∧ ∀ i, i ∈ lst ∧ i < 0 → i ≤ a) ∧\n    (match result.2 with\n    | none => ¬ (∃ i, i ∈ lst ∧ 0 < i)\n    | some b => 0 < b ∧ b ∈ lst ∧ ∀ i, i ∈ lst ∧ 0 < i → b ≤ i)\n\ndef problem_spec\n    (implementation : List Int → Option Int × Option Int)\n    (lst : List Int) : Prop :=\n  ∀ h_pre : precondition lst,\n    postcondition lst h_pre\n      (fun lst _ => implementation lst)\n      (implementation lst)\n\nend Spec\n\nnamespace Impl\n\ndef implementation (lst: List Int) : (Option Int × Option Int) :=\n  lst.foldl\n    (fun acc x =>\n      let (largestNeg, smallestPos) := acc\n      let largestNeg' :=\n        if x < 0 then\n          match largestNeg with\n          | none => some x\n          | some y => some (if y < x then x else y)\n        else\n          largestNeg\n      let smallestPos' :=\n        if 0 < x then\n          match smallestPos with\n          | none => some x\n          | some y => some (if x < y then x else y)\n        else\n          smallestPos\n      (largestNeg', smallestPos'))\n    (none, none)\n\n-- Invariant predicates\ndef negInv (a : Option Int) (seen : List Int) : Prop :=\n  match a with\n  | none => ∀ i ∈ seen, ¬(i < 0)\n  | some v => v < 0 ∧ v ∈ seen ∧ ∀ i ∈ seen, i < 0 → i ≤ v\n\ndef posInv (b : Option Int) (seen : List Int) : Prop :=\n  match b with\n  | none => ∀ i ∈ seen, ¬(0 < i)\n  | some v => 0 < v ∧ v ∈ seen ∧ ∀ i ∈ seen, 0 < i → v ≤ i\n\n-- The fold step function\ndef foldStep (acc : Option Int × Option Int) (x : Int) : Option Int × Option Int :=\n  let (largestNeg, smallestPos) := acc\n  let largestNeg' :=\n    if x < 0 then\n      match largestNeg with\n      | none => some x\n      | some y => some (if y < x then x else y)\n    else\n      largestNeg\n  let smallestPos' :=\n    if 0 < x then\n      match smallestPos with\n      | none => some x\n      | some y => some (if x < y then x else y)\n    else\n      smallestPos\n  (largestNeg', smallestPos')\n\nlemma impl_eq_foldl (lst : List Int) :\n    implementation lst = lst.foldl foldStep (none, none) := rfl\n\nlemma negInv_step (a : Option Int) (seen : List Int) (x : Int)\n    (h : negInv a seen) :\n    negInv (foldStep (a, none) x).1 (seen ++ [x]) := by\n  unfold foldStep negInv at *\n  simp only\n  by_cases hx : x < 0\n  · simp only [hx, ↓reduceIte]\n    cases a with\n    | none =>\n      simp only\n      constructor\n      · exact hx\n      constructor\n      · simp\n      · intro i hi_mem hi_neg\n        simp [List.mem_append] at hi_mem\n        rcases hi_mem with h_seen | h_x\n        · exact absurd hi_neg (h i h_seen)\n        · subst h_x; exact le_refl _\n    | some y =>\n      simp only\n      obtain ⟨hy_neg, hy_mem, hy_max⟩ := h\n      by_cases hyx : y < x\n      · simp only [hyx, ↓reduceIte]\n        refine ⟨hx, List.mem_append_right _ (List.mem_singleton.mpr rfl), ?_⟩\n        intro i hi_mem hi_neg\n        simp [List.mem_append] at hi_mem\n        rcases hi_mem with h_seen | h_x\n        · exact le_of_lt (lt_of_le_of_lt (hy_max i h_seen hi_neg) hyx)\n        · subst h_x; exact le_refl _\n      · simp only [hyx, ↓reduceIte]\n        push_neg at hyx\n        refine ⟨hy_neg, List.mem_append_left _ hy_mem, ?_⟩\n        intro i hi_mem hi_neg\n        simp [List.mem_append] at hi_mem\n        rcases hi_mem with h_seen | h_x\n        · exact hy_max i h_seen hi_neg\n        · subst h_x; exact hyx\n  · push_neg at hx\n    simp only [show ¬(x < 0) from not_lt.mpr hx, ↓reduceIte]\n    cases a with\n    | none =>\n      simp only\n      intro i hi_mem hi_neg\n      simp [List.mem_append] at hi_mem\n      rcases hi_mem with h_seen | h_x\n      · exact h i h_seen hi_neg\n      · subst h_x; exact absurd hi_neg (not_lt.mpr hx)\n    | some y =>\n      simp only\n      obtain ⟨hy_neg, hy_mem, hy_max⟩ := h\n      refine ⟨hy_neg, List.mem_append_left _ hy_mem, ?_⟩\n      intro i hi_mem hi_neg\n      simp [List.mem_append] at hi_mem\n      rcases hi_mem with h_seen | h_x\n      · exact hy_max i h_seen hi_neg\n      · subst h_x; exact absurd hi_neg (not_lt.mpr hx)\n\nlemma posInv_step (b : Option Int) (seen : List Int) (x : Int)\n    (h : posInv b seen) :\n    posInv (foldStep (none, b) x).2 (seen ++ [x]) := by\n  unfold foldStep posInv at *\n  simp only\n  by_cases hx : 0 < x\n  · simp only [hx, ↓reduceIte]\n    cases b with\n    | none =>\n      simp only\n      constructor\n      · exact hx\n      constructor\n      · simp\n      · intro i hi_mem hi_pos\n        simp [List.mem_append] at hi_mem\n        rcases hi_mem with h_seen | h_x\n        · exact absurd hi_pos (h i h_seen)\n        · subst h_x; exact le_refl _\n    | some y =>\n      simp only\n      obtain ⟨hy_pos, hy_mem, hy_min⟩ := h\n      by_cases hxy : x < y\n      · simp only [hxy, ↓reduceIte]\n        refine ⟨hx, List.mem_append_right _ (List.mem_singleton.mpr rfl), ?_⟩\n        intro i hi_mem hi_pos\n        simp [List.mem_append] at hi_mem\n        rcases hi_mem with h_seen | h_x\n        · exact le_of_lt (lt_of_lt_of_le hxy (hy_min i h_seen hi_pos))\n        · subst h_x; exact le_refl _\n      · simp only [hxy, ↓reduceIte]\n        push_neg at hxy\n        refine ⟨hy_pos, List.mem_append_left _ hy_mem, ?_⟩\n        intro i hi_mem hi_pos\n        simp [List.mem_append] at hi_mem\n        rcases hi_mem with h_seen | h_x\n        · exact hy_min i h_seen hi_pos\n        · subst h_x; exact hxy\n  · push_neg at hx\n    simp only [show ¬(0 < x) from not_lt.mpr hx, ↓reduceIte]\n    cases b with\n    | none =>\n      simp only\n      intro i hi_mem hi_pos\n      simp [List.mem_append] at hi_mem\n      rcases hi_mem with h_seen | h_x\n      · exact h i h_seen hi_pos\n      · subst h_x; exact absurd hi_pos (not_lt.mpr hx)\n    | some y =>\n      simp only\n      obtain ⟨hy_pos, hy_mem, hy_min⟩ := h\n      refine ⟨hy_pos, List.mem_append_left _ hy_mem, ?_⟩\n      intro i hi_mem hi_pos\n      simp [List.mem_append] at hi_mem\n      rcases hi_mem with h_seen | h_x\n      · exact hy_min i h_seen hi_pos\n      · subst h_x; exact absurd hi_pos (not_lt.mpr hx)\n\n-- The foldStep preserves both invariants simultaneously\nlemma foldStep_both (acc : Option Int × Option Int) (seen : List Int) (x : Int)\n    (hn : negInv acc.1 seen) (hp : posInv acc.2 seen) :\n    negInv (foldStep acc x).1 (seen ++ [x]) ∧\n    posInv (foldStep acc x).2 (seen ++ [x]) := by\n  constructor\n  · have : (foldStep acc x).1 = (foldStep (acc.1, acc.2) x).1 := by simp\n    rw [this]\n    exact negInv_step acc.1 seen x hn\n  · have : (foldStep acc x).2 = (foldStep (none, acc.2) x).2 := by\n      unfold foldStep; simp\n    rw [this]\n    exact posInv_step acc.2 seen x hp\n\n-- Main invariant: foldl preserves the invariants\nlemma foldl_inv (l : List Int) (acc : Option Int × Option Int) (seen : List Int)\n    (hn : negInv acc.1 seen) (hp : posInv acc.2 seen) :\n    negInv (l.foldl foldStep acc).1 (seen ++ l) ∧\n    posInv (l.foldl foldStep acc).2 (seen ++ l) := by\n  induction l generalizing acc seen with\n  | nil => simp; exact ⟨hn, hp⟩\n  | cons x xs ih =>\n    simp only [List.foldl_cons]\n    rw [show seen ++ x :: xs = (seen ++ [x]) ++ xs by simp [List.append_assoc]]\n    obtain ⟨hn', hp'⟩ := foldStep_both acc seen x hn hp\n    exact ih (foldStep acc x) (seen ++ [x]) hn' hp'\n\nend Impl\n\nnamespace Proof\n\nopen Impl\n\n-- Correctness theorem: implementation satisfies problem_spec\ntheorem correctness\n(lst: List Int)\n: Spec.problem_spec Impl.implementation lst := by\n  intro h_pre\n  unfold Spec.postcondition\n  rw [impl_eq_foldl]\n  have hinv := foldl_inv lst (none, none) []\n    (by simp [negInv])\n    (by simp [posInv])\n  simp at hinv\n  obtain ⟨hn, hp⟩ := hinv\n  constructor\n  · -- neg part: convert negInv to spec form\n    unfold negInv at hn\n    cases h : (lst.foldl foldStep (none, none)).1 with\n    | none =>\n      rw [h] at hn\n      simp only\n      intro ⟨i, hi_mem, hi_neg⟩\n      exact hn i hi_mem hi_neg\n    | some v =>\n      rw [h] at hn\n      simp only\n      obtain ⟨hv_neg, hv_mem, hv_max⟩ := hn\n      exact ⟨hv_neg, hv_mem, fun i ⟨hi_mem, hi_neg⟩ => hv_max i hi_mem hi_neg⟩\n  · -- pos part: convert posInv to spec form\n    unfold posInv at hp\n    cases h : (lst.foldl foldStep (none, none)).2 with\n    | none =>\n      rw [h] at hp\n      simp only\n      intro ⟨i, hi_mem, hi_pos⟩\n      exact hp i hi_mem hi_pos\n    | some v =>\n      rw [h] at hp\n      simp only\n      obtain ⟨hv_pos, hv_mem, hv_min⟩ := hp\n      exact ⟨hv_pos, hv_mem, fun i ⟨hi_mem, hi_pos⟩ => hv_min i hi_mem hi_pos⟩\n\nend Proof\n\nend P136\n"
+  },
+  "generated_evaluation": {
+    "dataset": "StandardProgramTests",
+    "file": "clever-improving/CleverDataset/StandardProgramTests/evaluation/Problem136.json",
+    "present": true,
+    "schema": "python-reference-evaluation-v1",
+    "complete": true,
+    "target_per_polarity": 20,
+    "positive_count": 20,
+    "negative_count": 20,
+    "evaluation": {
+      "schema": "python-reference-evaluation-v1",
+      "problem_id": 136,
+      "function": "largest_smallest_integers",
+      "reference_problem_id": 136,
+      "reference_sha256": "53a17860cb4d15f70eafabbfa1ee8671180686b4cdb20dccc453b3322e5e8b02",
+      "reference_mapping_reason": null,
+      "source_cases_sha256": "265307611a6d0cdb23174981565cd03e14195beeb635ab62aeb3e4e935b9d77e",
+      "label_rule": "candidate_output == reference(*deepcopy(inputs)) using Python equality",
+      "lean_output_type_hint": "Option Int × Option Int",
+      "value_format": "tagged Python runtime values; decode with export_evaluation.decode",
+      "target_per_polarity": 20,
+      "complete": true,
+      "positive": [
+        {
+          "input_id": "f62553649174230b1aebf7fd49a69993dee643e40e55242076f9fe6083cb8d75",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "1"
+              }
+            ]
+          },
+          "case_id": "136:positive:001",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "1"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "6dae3ff284d8e35677d080200e8d168f34079b71c0c59ec29478c439efebb38d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-10"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-10"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:positive:002",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-10"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "f2eb7be337113fdcf64ddb24bcba03fc3d1fe8ca6f95b9b3d5ee6922ec9613bb",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-9"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-9"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:positive:003",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-9"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "e076d213de71c02b025dee556b5397a7728652d881df3d4a9e0f6996af828f82",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-8"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-8"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:positive:004",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-8"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "9a05ceb307c8a7c55247ecb9e8c6b5d8d60433e1c2d905c0cb2895a345296505",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-7"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-7"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:positive:005",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-7"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "2e7ded4a4da81e3a84947fdd85a856902f337ac8a4f7d3c34d276bb0c31bac9d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-6"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-6"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:positive:006",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-6"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "11c8f932cbcdaf4e95010227570c9923e4e9da39447a973e20a7ab7ae9ca20e6",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-5"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-5"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:positive:007",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-5"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "7ed19c92abdd9d04af438f1bf9b172604864faa2d5e53e67406305ab6e30429a",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-4"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-4"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:positive:008",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-4"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "08d57f0d2aaa05a7a7c9242b8376078c85274ec66210a38b61c6a48b3b4ee8a6",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-3"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-3"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:positive:009",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-3"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "d7db56906d477af1612e67e0a20e775815518fce4fbc9fcd74db657071f9ad0c",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-2"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-2"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:positive:010",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-2"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "9d3235168c13c66965cae17afab82672759185aab66c98e84163c9a95ba6347f",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-1"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:positive:011",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-1"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "317731da017101723d6e2ed4b39be7bb357e9f42a93f40c03646155c94f16ab6",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "0"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:positive:012",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "c592830a7cc3cbd85dbe8cd988fb5ce56cd383e3afd563965533293c9cc2e230",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "2"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "2"
+              }
+            ]
+          },
+          "case_id": "136:positive:013",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "2"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "a07cda94b04e9c7e238084f21c7d9f4b4d67aff4537a595c95dab69317816ee9",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "3"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "3"
+              }
+            ]
+          },
+          "case_id": "136:positive:014",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "3"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "eb3e873d5f3fd3baf73d3bdd812fc577541515077a39b168ccb7398b47cbbe91",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "4"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "4"
+              }
+            ]
+          },
+          "case_id": "136:positive:015",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "4"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "6659f656e55cfcef71385f15620de6040eed922e01eac8f716a115334539e48a",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "5"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "5"
+              }
+            ]
+          },
+          "case_id": "136:positive:016",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "5"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "a49a1cf25aaad1a194c0ea29ea43f9d8652e635229431b9793c78af97d3a026f",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "6"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "6"
+              }
+            ]
+          },
+          "case_id": "136:positive:017",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "6"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "d6fa374466f47447f61fc8720dc5fe864ac3f043b1cbf43c90254a72288b0e79",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "7"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "7"
+              }
+            ]
+          },
+          "case_id": "136:positive:018",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "7"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "d05f0fc8db707150d9908a490e99b84f4c2e59d73df876e7ba9faff02907fd6e",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "8"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "8"
+              }
+            ]
+          },
+          "case_id": "136:positive:019",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "8"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "b4bdb51c6e6639ac0950fd34e67e2e341a00313f03b06a01ef609a3df6871d8e",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "9"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "9"
+              }
+            ]
+          },
+          "case_id": "136:positive:020",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "9"
+              }
+            ]
+          },
+          "expected_label": true
+        }
+      ],
+      "negative": [
+        {
+          "input_id": "f62553649174230b1aebf7fd49a69993dee643e40e55242076f9fe6083cb8d75",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "1"
+              }
+            ]
+          },
+          "case_id": "136:negative:001",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              },
+              {
+                "type": "int",
+                "value": "1"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "6dae3ff284d8e35677d080200e8d168f34079b71c0c59ec29478c439efebb38d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-10"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-10"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:negative:002",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-9"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "f2eb7be337113fdcf64ddb24bcba03fc3d1fe8ca6f95b9b3d5ee6922ec9613bb",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-9"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-9"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:negative:003",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-8"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "e076d213de71c02b025dee556b5397a7728652d881df3d4a9e0f6996af828f82",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-8"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-8"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:negative:004",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-7"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "9a05ceb307c8a7c55247ecb9e8c6b5d8d60433e1c2d905c0cb2895a345296505",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-7"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-7"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:negative:005",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-6"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "2e7ded4a4da81e3a84947fdd85a856902f337ac8a4f7d3c34d276bb0c31bac9d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-6"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-6"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:negative:006",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-5"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "11c8f932cbcdaf4e95010227570c9923e4e9da39447a973e20a7ab7ae9ca20e6",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-5"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-5"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:negative:007",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-4"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "7ed19c92abdd9d04af438f1bf9b172604864faa2d5e53e67406305ab6e30429a",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-4"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-4"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:negative:008",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-3"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "08d57f0d2aaa05a7a7c9242b8376078c85274ec66210a38b61c6a48b3b4ee8a6",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-3"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-3"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:negative:009",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-2"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "d7db56906d477af1612e67e0a20e775815518fce4fbc9fcd74db657071f9ad0c",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-2"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-2"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:negative:010",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-1"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "9d3235168c13c66965cae17afab82672759185aab66c98e84163c9a95ba6347f",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "-1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "-1"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:negative:011",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "317731da017101723d6e2ed4b39be7bb357e9f42a93f40c03646155c94f16ab6",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "0"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "case_id": "136:negative:012",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              },
+              {
+                "type": "none"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "c592830a7cc3cbd85dbe8cd988fb5ce56cd383e3afd563965533293c9cc2e230",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "2"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "2"
+              }
+            ]
+          },
+          "case_id": "136:negative:013",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              },
+              {
+                "type": "int",
+                "value": "2"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "a07cda94b04e9c7e238084f21c7d9f4b4d67aff4537a595c95dab69317816ee9",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "3"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "3"
+              }
+            ]
+          },
+          "case_id": "136:negative:014",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              },
+              {
+                "type": "int",
+                "value": "3"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "eb3e873d5f3fd3baf73d3bdd812fc577541515077a39b168ccb7398b47cbbe91",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "4"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "4"
+              }
+            ]
+          },
+          "case_id": "136:negative:015",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              },
+              {
+                "type": "int",
+                "value": "4"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "6659f656e55cfcef71385f15620de6040eed922e01eac8f716a115334539e48a",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "5"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "5"
+              }
+            ]
+          },
+          "case_id": "136:negative:016",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              },
+              {
+                "type": "int",
+                "value": "5"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "a49a1cf25aaad1a194c0ea29ea43f9d8652e635229431b9793c78af97d3a026f",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "6"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "6"
+              }
+            ]
+          },
+          "case_id": "136:negative:017",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              },
+              {
+                "type": "int",
+                "value": "6"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "d6fa374466f47447f61fc8720dc5fe864ac3f043b1cbf43c90254a72288b0e79",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "7"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "7"
+              }
+            ]
+          },
+          "case_id": "136:negative:018",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              },
+              {
+                "type": "int",
+                "value": "7"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "d05f0fc8db707150d9908a490e99b84f4c2e59d73df876e7ba9faff02907fd6e",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "8"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "8"
+              }
+            ]
+          },
+          "case_id": "136:negative:019",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              },
+              {
+                "type": "int",
+                "value": "8"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "b4bdb51c6e6639ac0950fd34e67e2e341a00313f03b06a01ef609a3df6871d8e",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "int",
+                    "value": "9"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "none"
+              },
+              {
+                "type": "int",
+                "value": "9"
+              }
+            ]
+          },
+          "case_id": "136:negative:020",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              },
+              {
+                "type": "int",
+                "value": "9"
+              }
+            ]
+          },
+          "expected_label": false
+        }
+      ],
+      "rejected": []
+    }
+  },
+  "review_notes": [
+    "expected_label is defined by pinned Python reference equality",
+    "generated evaluation labels are not Lean reference proofs",
+    "type-incompatible values must remain UNKNOWN in Lean-based metrics"
+  ],
+  "standard_program": {
+    "dataset": "StandardProgramTests/reference_python",
+    "file": "clever-improving/CleverDataset/StandardProgramTests/reference_python/136.py",
+    "problem_id": 136,
+    "sha256": "b528b2e9d6681c547d9ef409f815e77902d220f830f36ce8a0ecbb7a8e2677db",
+    "python_source": "def largest_smallest_integers(lst):\n    \"\"\"\n    Create a function that returns a tuple (a, b), where 'a' is\n    the largest of negative integers, and 'b' is the smallest\n    of positive integers in a list.\n    If there is no negative or positive integers, return them as None.\n\n    Examples:\n    largest_smallest_integers([2, 4, 1, 3, 5, 7]) == (None, 1)\n    largest_smallest_integers([]) == (None, None)\n    largest_smallest_integers([0]) == (None, None)\n    \"\"\"\n    smallest = list(filter(lambda x: x < 0, lst))\n    largest = list(filter(lambda x: x > 0, lst))\n    return (max(smallest) if smallest else None, min(largest) if largest else None)\n",
+    "mapping_reason": null
+  }
+}

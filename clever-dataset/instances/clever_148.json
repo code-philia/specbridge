@@ -1,0 +1,1193 @@
+{
+  "schema": "clever-dataset-review/v1",
+  "task_id": "clever_148",
+  "problem_id": 148,
+  "source": {
+    "dataset": "clever-improved",
+    "file": "clever-improving/CleverDataset/ImprovedMickey/Problem148.lean",
+    "sha256": "f45e5694ce7652c87d0589782178dacb5cd48e4f124c8faa307746cbb01e0637",
+    "lean_source": "import CleverImports\n\n/-\nFunction: def bf(planet1: str, planet2: str) -> List[str]\n\nThere are eight planets in our solar system: the closest to the Sun\nis Mercury, the next one is Venus, then Earth, Mars, Jupiter, Saturn,\nUranus, Neptune.\nWrite a function that takes two planet names as strings planet1 and planet2.\nReturn a list of the planets strictly between the two given orbits,\nordered from closest to farthest from the Sun. Planet names must match\nthe spellings above exactly. Return an empty list if either name is\ninvalid or the two names are equal.\n-/\n\nnamespace P148\n\nnamespace Spec\n\n-- Ground-truth specification\n\ndef precondition\n    (planet1 : String)\n    (planet2 : String) : Prop :=\n  True\n\ndef postcondition\n    (planet1 : String)\n    (planet2 : String)\n    (h_pre : precondition planet1 planet2)\n    (implementation :\n      (planet1 : String) →\n      (planet2 : String) →\n      (h_pre : precondition planet1 planet2) →\n      List String)\n    (result : List String) : Prop :=\n  let planets : List String :=\n      [\"Mercury\", \"Venus\", \"Earth\", \"Mars\", \"Jupiter\", \"Saturn\", \"Uranus\", \"Neptune\"]\n    if planet1 ∉ planets ∨ planet2 ∉ planets then\n      result = []\n    else\n      let index1 := planets.idxOf planet1\n      let index2 := planets.idxOf planet2\n      let minIdx := if index1 < index2 then index1 else index2\n      let maxIdx := if index1 < index2 then index2 else index1\n      (∀ str ∈ result, str ∈ planets) ∧\n        (∀ planet ∈ planets,\n          planet ∈ result ↔\n            planets.idxOf planet < maxIdx ∧\n            minIdx < planets.idxOf planet) ∧\n        result.Sorted (fun a b => planets.idxOf a < planets.idxOf b)\n\ndef problem_spec\n    (implementation : String → String → List String)\n    (planet1 : String)\n    (planet2 : String) : Prop :=\n  ∀ h_pre : precondition planet1 planet2,\n    postcondition planet1 planet2 h_pre\n      (fun planet1 planet2 _ => implementation planet1 planet2)\n      (implementation planet1 planet2)\n\nend Spec\n\nnamespace Impl\n\n-- Ground-truth implementation\ndef planets : List String :=\n  [\"Mercury\", \"Venus\", \"Earth\", \"Mars\", \"Jupiter\", \"Saturn\", \"Uranus\", \"Neptune\"]\n\ndef implementation (planet1 planet2 : String) : List String :=\n  if planet1 ∉ planets ∨ planet2 ∉ planets then [] else\n    let i := planets.idxOf planet1\n    let j := planets.idxOf planet2\n    planets.filter (fun p =>\n      (if i < j then i else j) < planets.idxOf p ∧\n      planets.idxOf p < (if i < j then j else i))\n\nend Impl\n\nnamespace Proof\n\nopen Impl\n\n-- Correctness theorem: implementation satisfies problem_spec\ntheorem correctness\n(planet1: String)\n(planet2: String)\n: Spec.problem_spec Impl.implementation planet1 planet2 := by\n  intro _\n  unfold Spec.postcondition\n  rw [← show planets = [\"Mercury\", \"Venus\", \"Earth\", \"Mars\", \"Jupiter\", \"Saturn\", \"Uranus\", \"Neptune\"] from rfl]\n  dsimp only\n  unfold implementation\n  by_cases h : planet1 ∉ planets ∨ planet2 ∉ planets\n  · simp only [h, ↓reduceIte]\n  · simp only [h, ↓reduceIte]\n    refine ⟨?_, ?_, ?_⟩\n    · intro p hp\n      exact (List.mem_filter.mp hp).1\n    · intro p hp\n      simp only [List.mem_filter, decide_eq_true_eq]\n      tauto\n    · have hs : planets.Pairwise (fun a b => planets.idxOf a < planets.idxOf b) := by decide\n      exact hs.filter _\n\nend Proof\n\nend P148\n"
+  },
+  "generated_evaluation": {
+    "dataset": "StandardProgramTests",
+    "file": "clever-improving/CleverDataset/StandardProgramTests/evaluation/Problem148.json",
+    "present": true,
+    "schema": "python-reference-evaluation-v1",
+    "complete": true,
+    "target_per_polarity": 20,
+    "positive_count": 20,
+    "negative_count": 20,
+    "evaluation": {
+      "schema": "python-reference-evaluation-v1",
+      "problem_id": 148,
+      "function": "bf",
+      "reference_problem_id": 148,
+      "reference_sha256": "529e2e1dedba6800826ce8e5b39a18a48acff77b7f593fd91a4d31f8f3d51f93",
+      "reference_mapping_reason": null,
+      "source_cases_sha256": "1da11536e3d8c2982600951dafbc60b807aef83052c47bec58f365fd7abf5546",
+      "label_rule": "candidate_output == reference(*deepcopy(inputs)) using Python equality",
+      "lean_output_type_hint": "List String",
+      "value_format": "tagged Python runtime values; decode with export_evaluation.decode",
+      "target_per_polarity": 20,
+      "complete": true,
+      "positive": [
+        {
+          "input_id": "148d56b66402a396185b358107c96e6b313c9a356d5c1995cfcd6ce350e80a05",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "Earth"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:001",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "9a373977375d3d7dd7972c4fdfe35626120a489492ba22fd7a88bcb04774428f",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": ""
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:002",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "0697804c7a434455d269bf340d6500ef9acc4f8cbc4e7341c848ca6ee177f506",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "a"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:003",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "0a0060b4a6eb3fa00fc548a472800594e5c51f624d82e0ada647be1caeb79e44",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "b"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:004",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "b2ba6b788c65eb3b579818cb1a66099b89263c5037c0e9e202bd19ae1df3eee3",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "c"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:005",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "619bc1c59c00b8458de55430e0932a87fbe4a8fc65849543aa0ee0b5a9c60be9",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "d"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:006",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "8339abab4d6765bfda78546427772f0958b6090e7352a0519ba5033a13d799c0",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "aa"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:007",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "94230a7d2e2d7d074c2517a5c745cb260c75ed1be773db55dd1700c21479ea30",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "ab"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:008",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "1401f01f61338696ce2ad4b46ea7136b55018ec9a9609c2c2208196d063af0b3",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "ba"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:009",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "945ee848649ccc9f6e5eadf3efe704e65a5b95b44bef68b08d3c576f283d58f9",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "abc"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:010",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "c0e9f6eb6daf5d9829830363ce213eeddb0ec90d1b8dd7d82f73dd87cc190bb5",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "hello"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:011",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "c07d1996dcecc12ee34ff6396e42579634147ad50d1d9eb674604a48db45097e",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "0"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:012",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "b98f19269b2fe04519dadc56796477962be3b761c2427da09acf66a97cc7861d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "1"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:013",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "8d7cbe32fb14b8d1088ba84dad877c46811b2e0487a0a4af9f8dc547dc2c3ca4",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "00"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:014",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "fdca9057d30698580fd7e9961259958a51b93e5a53a5165ccab4f20b6fbe6b7a",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "01"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:015",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "3cbad04a41e6c8cbe41fc5baa1d90ed28cbace6869cf801f9b0ce667c411050e",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "10"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:016",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "14bd9718c69b6eb1257397e62e4a1681811e5f6e66c41498235006154fde0869",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "11"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:017",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "78708b14bd3cd8b189832212f4a84ba14429ea68c73d3ba7c1f0a3583a9beef7",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:018",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "609806c5d58fe497cd3fbd919d09abf4a560fccbe3932940a3ac8097101e60ab",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "(())"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:019",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "213e16112e1161d17e60346a62c776b7bcb0d073f6e2c0d55420a55ed0c9c681",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()()"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:positive:020",
+          "candidate_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "expected_label": true
+        }
+      ],
+      "negative": [
+        {
+          "input_id": "148d56b66402a396185b358107c96e6b313c9a356d5c1995cfcd6ce350e80a05",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "Earth"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:001",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "9a373977375d3d7dd7972c4fdfe35626120a489492ba22fd7a88bcb04774428f",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": ""
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:002",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "0697804c7a434455d269bf340d6500ef9acc4f8cbc4e7341c848ca6ee177f506",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "a"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:003",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "0a0060b4a6eb3fa00fc548a472800594e5c51f624d82e0ada647be1caeb79e44",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "b"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:004",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "b2ba6b788c65eb3b579818cb1a66099b89263c5037c0e9e202bd19ae1df3eee3",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "c"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:005",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "619bc1c59c00b8458de55430e0932a87fbe4a8fc65849543aa0ee0b5a9c60be9",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "d"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:006",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "8339abab4d6765bfda78546427772f0958b6090e7352a0519ba5033a13d799c0",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "aa"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:007",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "94230a7d2e2d7d074c2517a5c745cb260c75ed1be773db55dd1700c21479ea30",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "ab"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:008",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "1401f01f61338696ce2ad4b46ea7136b55018ec9a9609c2c2208196d063af0b3",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "ba"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:009",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "945ee848649ccc9f6e5eadf3efe704e65a5b95b44bef68b08d3c576f283d58f9",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "abc"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:010",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "c0e9f6eb6daf5d9829830363ce213eeddb0ec90d1b8dd7d82f73dd87cc190bb5",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "hello"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:011",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "c07d1996dcecc12ee34ff6396e42579634147ad50d1d9eb674604a48db45097e",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "0"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:012",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "b98f19269b2fe04519dadc56796477962be3b761c2427da09acf66a97cc7861d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "1"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:013",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "8d7cbe32fb14b8d1088ba84dad877c46811b2e0487a0a4af9f8dc547dc2c3ca4",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "00"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:014",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "fdca9057d30698580fd7e9961259958a51b93e5a53a5165ccab4f20b6fbe6b7a",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "01"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:015",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "3cbad04a41e6c8cbe41fc5baa1d90ed28cbace6869cf801f9b0ce667c411050e",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "10"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:016",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "14bd9718c69b6eb1257397e62e4a1681811e5f6e66c41498235006154fde0869",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "11"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:017",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "78708b14bd3cd8b189832212f4a84ba14429ea68c73d3ba7c1f0a3583a9beef7",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:018",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "609806c5d58fe497cd3fbd919d09abf4a560fccbe3932940a3ac8097101e60ab",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "(())"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:019",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "213e16112e1161d17e60346a62c776b7bcb0d073f6e2c0d55420a55ed0c9c681",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()()"
+              },
+              {
+                "type": "str",
+                "value": "Earth"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": []
+          },
+          "case_id": "148:negative:020",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "int",
+                "value": "0"
+              }
+            ]
+          },
+          "expected_label": false
+        }
+      ],
+      "rejected": []
+    }
+  },
+  "review_notes": [
+    "expected_label is defined by pinned Python reference equality",
+    "generated evaluation labels are not Lean reference proofs",
+    "type-incompatible values must remain UNKNOWN in Lean-based metrics"
+  ],
+  "standard_program": {
+    "dataset": "StandardProgramTests/reference_python",
+    "file": "clever-improving/CleverDataset/StandardProgramTests/reference_python/148.py",
+    "problem_id": 148,
+    "sha256": "34ba5fdc257f7297250f71e6797f5f29969b7a3d35e9d9e0c4e11848aaa8c645",
+    "python_source": "def bf(planet1, planet2):\n    \"\"\"\n    There are eight planets in our solar system: the closerst to the Sun\n    is Mercury, the next one is Venus, then Earth, Mars, Jupiter, Saturn,\n    Uranus, Neptune.\n    Write a function that takes two planet names as strings planet1 and planet2.\n    The function should return a tuple containing all planets whose orbits are\n    located between the orbit of planet1 and the orbit of planet2, sorted by\n    the proximity to the sun.\n    The function should return an empty tuple if planet1 or planet2\n    are not correct planet names.\n    Examples\n    bf(\"Jupiter\", \"Neptune\") ==> (\"Saturn\", \"Uranus\")\n    bf(\"Earth\", \"Mercury\") ==> (\"Venus\")\n    bf(\"Mercury\", \"Uranus\") ==> (\"Venus\", \"Earth\", \"Mars\", \"Jupiter\", \"Saturn\")\n    \"\"\"\n    planet_names = (\n        \"Mercury\",\n        \"Venus\",\n        \"Earth\",\n        \"Mars\",\n        \"Jupiter\",\n        \"Saturn\",\n        \"Uranus\",\n        \"Neptune\",\n    )\n    if planet1 not in planet_names or planet2 not in planet_names or planet1 == planet2:\n        return ()\n    planet1_index = planet_names.index(planet1)\n    planet2_index = planet_names.index(planet2)\n    if planet1_index < planet2_index:\n        return planet_names[planet1_index + 1 : planet2_index]\n    else:\n        return planet_names[planet2_index + 1 : planet1_index]\n",
+    "mapping_reason": null
+  }
+}

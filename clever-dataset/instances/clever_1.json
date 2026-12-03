@@ -1,0 +1,1107 @@
+{
+  "schema": "clever-dataset-review/v1",
+  "task_id": "clever_1",
+  "problem_id": 1,
+  "source": {
+    "dataset": "clever-improved",
+    "file": "clever-improving/CleverDataset/ImprovedMickey/Problem1.lean",
+    "sha256": "121fac4e4df40759ca9f8f1546c9ea34bdbdd9333a6014ecdd0dd0bdba6a5dc2",
+    "lean_source": "import CleverImports\n\n/-\nFunction: def separate_paren_groups(paren_string: str) -> List[str]\n\nIgnore all characters except '(' and ')'. The remaining parentheses must be balanced.\nReturn the top-level groups in input order, ending each group when its opening parenthesis\nis matched. A single group gives a one-element list, and no parentheses gives an empty list.\n-/\n\nnamespace P001\n\nnamespace Spec\n\ndef precondition (paren_string : String) : Prop :=\n  balanced_paren_non_computable\n    ((paren_string.toList.filter (fun c => c = '(' ∨ c = ')')).asString)\n    '(' ')'\n\ndef postcondition\n    (paren_string : String)\n    (h_pre : precondition paren_string)\n    (implementation :\n      (paren_string : String) →\n      (h_pre : precondition paren_string) →\n      List String)\n    (result : List String) : Prop :=\n  let filtered :=\n    (paren_string.toList.filter (fun c => c = '(' ∨ c = ')')).asString\n  let reconstruct (xs : List String) := xs.foldl (· ++ ·) \"\"\n  let valid_piece (s : String) :=\n    balanced_paren_non_computable s '(' ')' ∧ count_paren_groups s = 1\n  reconstruct result = filtered ∧ ∀ s ∈ result, valid_piece s\n\ndef problem_spec\n    (implementation : String → List String)\n    (paren_string : String) : Prop :=\n  ∀ h_pre : precondition paren_string,\n    postcondition paren_string h_pre\n      (fun paren_string _ => implementation paren_string)\n      (implementation paren_string)\n\nend Spec\n\nnamespace Impl\n\ndef implementation (paren_string : String) : List String :=\n  let filtered := paren_string.toList.filter (fun c => c = '(' ∨ c = ')')\n  let rec aux (cs : List Char) (cur : List Char) (balance : Int)\n      (acc : List String) : List String :=\n    match cs with\n    | [] => acc.reverse\n    | c :: rest =>\n        let new_cur := cur ++ [c]\n        let new_balance := if c = '(' then balance + 1 else balance - 1\n        if new_balance = 0 then\n          aux rest [] 0 (new_cur.asString :: acc)\n        else\n          aux rest new_cur new_balance acc\n  aux filtered [] 0 []\n\nend Impl\n\nnamespace Proof\n\nprivate def reference_spec\n-- function signature\n(impl: String → List String)\n-- inputs\n(paren_string: String) :=\n-- spec\nlet paren_string_filtered := (paren_string.toList.filter (fun c => c == '(' ∨  c == ')')).asString;\nlet spec (result_list: List String) :=\nbalanced_paren_non_computable paren_string_filtered '(' ')' →\n-- concat of result is input_filtered\n(result_list.foldl (· ++ ·) \"\" = paren_string_filtered) ∧\n-- each item in result is balanced and has only one group\n(∀ str ∈ result_list, balanced_paren_non_computable str '(' ')' ∧ count_paren_groups str = 1);\n-- program terminates\n∃ result, impl paren_string = result ∧\n-- return value satisfies spec\nspec result\n\n\n-- Helper lemmas for the proof\n\nprivate lemma asString_not_empty (c : Char) (rest : List Char) :\n    ¬(c :: rest).asString.isEmpty := by\n  simp [List.asString, String.isEmpty_iff]\n  intro h; have := congr_arg String.data h; simp at this\n\nprivate lemma asString_drop_one (c : Char) (rest : List Char) :\n    (c :: rest).asString.drop 1 = rest.asString := by\n  rw [String.drop_eq]; simp [List.asString]\n\nprivate lemma asString_get_zero (c : Char) (rest : List Char) :\n    (c :: rest).asString.get! 0 = c := by\n  rw [String.get!_eq_get]\n  simp [List.asString, String.get, String.utf8GetAux]\n\nprivate lemma count_paren_groups_helper_step (c : Char) (rest : List Char) (num_open : Int) (num_groups : Nat) :\n    count_paren_groups_helper (c :: rest).asString num_open num_groups =\n    (if c = '(' then count_paren_groups_helper rest.asString (num_open + 1) num_groups\n     else if c = ')' then count_paren_groups_helper rest.asString (num_open - 1) (if num_open = 1 then num_groups + 1 else num_groups)\n     else count_paren_groups_helper rest.asString num_open num_groups) := by\n  conv_lhs => rw [count_paren_groups_helper]\n  rw [show (c :: rest).asString.isEmpty = false from by simp [asString_not_empty]]\n  rw [asString_get_zero, asString_drop_one]\n  simp only [Bool.false_eq_true, ↓reduceIte, beq_iff_eq]\n\nprivate lemma count_paren_groups_helper_nil (num_open : Int) (num_groups : Nat) :\n    count_paren_groups_helper \"\" num_open num_groups = num_groups := by\n  rw [count_paren_groups_helper]; simp [String.isEmpty]\n\nprivate lemma count_groups_no_increment (cs : List Char) (num_open : Int) (num_groups : Nat)\n    (hpos : ∀ i ≤ cs.length, num_open + (cs.take i).count '(' - (cs.take i).count ')' > 0) :\n    count_paren_groups_helper cs.asString num_open num_groups = num_groups := by\n  induction cs generalizing num_open num_groups with\n  | nil => simp [List.asString, count_paren_groups_helper_nil]\n  | cons c rest ih =>\n    rw [count_paren_groups_helper_step]\n    have hc_pos : num_open > 0 := by\n      have := hpos 0 (by simp); simp at this; exact this\n    split_ifs with h1 h2 h3\n    · apply ih; intro i hi; have hh := hpos (i + 1) (by simp; omega); simp [h1] at hh; omega\n    · exfalso; have hh := hpos 1 (by simp); simp [h2] at hh; omega\n    · apply ih; intro i hi; have hh := hpos (i + 1) (by simp; omega); simp [h2] at hh; omega\n    · apply ih; intro i hi; have hh := hpos (i + 1) (by simp; omega); simp at hh; simp [h1, h2] at hh; omega\n\nprivate lemma group_count_helper_case2 (c : Char) (rest : List Char) (num_open : Int)\n    (h2 : c = ')')\n    (h3 : num_open = 1)\n    (hB : ∀ i, 0 < i → i ≤ (c :: rest).length → num_open + ((c :: rest).take i).count '(' - ((c :: rest).take i).count ')' > 0) :\n    False := by\n  have hh := hB 1 (by simp) (by simp)\n  simp [h2, h3] at hh\n\nprivate lemma group_count_helper (cur : List Char) (num_open : Int) (num_groups : Nat)\n    (hA : num_open + (cur.count '(' : Int) - (cur.count ')' : Int) = 1)\n    (hB : ∀ i, 0 < i → i ≤ cur.length → num_open + (cur.take i).count '(' - (cur.take i).count ')' > 0)\n    (hC : num_open ≥ 0) :\n    count_paren_groups_helper (cur ++ [')']).asString num_open num_groups = num_groups + 1 := by\n  induction cur generalizing num_open num_groups with\n  | nil =>\n    simp at hA; subst hA\n    rw [show ([] ++ [')'] : List Char).asString = \")\" from by simp [List.asString]]\n    rw [show \")\" = ([')'] : List Char).asString from by simp [List.asString]]\n    rw [count_paren_groups_helper_step]\n    simp\n    rw [show ([]: List Char).asString = \"\" from by simp [List.asString]]\n    rw [count_paren_groups_helper_nil]\n  | cons c rest ih =>\n    rw [show (c :: rest ++ [')']).asString = (c :: (rest ++ [')'])).asString from by simp [List.asString]]\n    rw [count_paren_groups_helper_step]\n    split_ifs with h1 h2 h3\n    · exact ih (num_open + 1) num_groups\n        (by simp [h1] at hA ⊢; omega)\n        (fun i hi_pos hi => by have := hB (i + 1) (by omega) (by simp; omega); simp [h1] at this; omega)\n        (by omega)\n    · exact (group_count_helper_case2 c rest num_open h2 h3 hB).elim\n    · have hno_pos : num_open > 1 := by\n        have hh := hB 1 (by simp) (by simp); simp [h2] at hh; exact hh\n      exact ih (num_open - 1) num_groups\n        (by simp [h2] at hA ⊢; omega)\n        (fun i hi_pos hi => by have := hB (i + 1) (by omega) (by simp; omega); simp [h2] at this; omega)\n        (by linarith)\n    · exact ih num_open num_groups\n        (by simp [h1, h2] at hA ⊢; omega)\n        (fun i hi_pos hi => by have := hB (i + 1) (by omega) (by simp; omega); simp at this; simp [h1, h2] at this; omega)\n        (by omega)\n\nprivate lemma group_balanced (cur : List Char)\n    (hA : (1 : Int) = (cur.count '(' : Int) - (cur.count ')' : Int))\n    (hB : ∀ i, 0 < i → i ≤ cur.length → (cur.take i).count '(' > (cur.take i).count ')') :\n    balanced_paren_non_computable (cur ++ [')']).asString '(' ')' := by\n  unfold balanced_paren_non_computable\n  simp only [List.asString, String.toList]\n  constructor\n  · intro i hi\n    simp only [List.length_append, List.length_singleton] at hi\n    by_cases h : i ≤ cur.length\n    · rw [List.take_append_of_le_length h]\n      by_cases h0 : i = 0\n      · simp [h0]\n      · have hi_pos : 0 < i := Nat.pos_of_ne_zero h0\n        have := hB i hi_pos h; omega\n    · push_neg at h\n      have hi_eq : i = cur.length + 1 := by omega\n      subst hi_eq\n      rw [List.take_append, List.take_of_length_le (by omega)]\n      simp [List.count_append]; omega\n  · simp [List.count_append]; omega\n\nprivate lemma group_count_one (cur : List Char)\n    (hA : (1 : Int) = (cur.count '(' : Int) - (cur.count ')' : Int))\n    (hB : ∀ i, 0 < i → i ≤ cur.length → (cur.take i).count '(' > (cur.take i).count ')') :\n    count_paren_groups (cur ++ [')']).asString = 1 := by\n  simp [count_paren_groups]\n  exact group_count_helper cur 0 0\n    (by omega)\n    (fun i hi_pos hi => by have := hB i hi_pos hi; omega)\n    (by omega)\n\n-- String equality helper\nprivate lemma asString_cons_eq (cur : List Char) (c : Char) (rest : List Char) :\n    ({ data := cur ++ [c] } : String) ++ { data := rest } = { data := cur } ++ { data := c :: rest } := by\n  show String.mk ((cur ++ [c]) ++ rest) = String.mk (cur ++ c :: rest)\n  congr 1; simp [List.append_assoc]\n\n-- returns_to_balance: the balance after processing cs equals 0\nprivate def returns_to_balance (cs : List Char) (balance : Int) : Prop :=\n  balance + (cs.count '(' : Int) - (cs.count ')' : Int) = 0\n\nprivate lemma rtb_cons_open (rest : List Char) (balance : Int)\n    (h : returns_to_balance ('(' :: rest) balance) :\n    returns_to_balance rest (balance + 1) := by\n  simp [returns_to_balance, List.count] at *; omega\n\nprivate lemma rtb_cons_close (rest : List Char) (balance : Int)\n    (h : returns_to_balance (')' :: rest) balance) :\n    returns_to_balance rest (balance - 1) := by\n  simp [returns_to_balance, List.count] at *; omega\n\n-- The concat invariant for Impl.implementation.aux\nprivate lemma aux_concat_inv (cs : List Char)\n    (hparen : ∀ c ∈ cs, c = '(' ∨ c = ')') :\n    ∀ (cur : List Char) (balance : Int) (acc : List String),\n    returns_to_balance cs balance →\n    (balance = 0 → cur = []) →\n    (Impl.implementation.aux cs cur balance acc).foldl (· ++ ·) \"\" =\n    acc.reverse.foldl (· ++ ·) \"\" ++ cur.asString ++ cs.asString := by\n  induction cs with\n  | nil =>\n    intro cur balance acc h hcur\n    simp [returns_to_balance] at h\n    have := hcur h; subst this\n    simp [Impl.implementation.aux, List.asString]\n  | cons c rest ih =>\n    intro cur balance acc h hcur\n    have hc : c = '(' ∨ c = ')' := hparen c List.mem_cons_self\n    have hparen_rest : ∀ c ∈ rest, c = '(' ∨ c = ')' :=\n      fun c hc => hparen c (List.mem_cons_of_mem _ hc)\n    simp only [Impl.implementation.aux]\n    rcases hc with rfl | rfl\n    · -- c = '('\n      simp only [if_true]\n      split_ifs with h2\n      · -- balance + 1 = 0\n        have hrtb : returns_to_balance rest 0 := by\n          have := rtb_cons_open rest balance h; simp [returns_to_balance] at *; omega\n        rw [ih hparen_rest _ _ _ hrtb (fun _ => rfl)]\n        rw [List.reverse_cons, List.foldl_append]\n        simp [List.asString]\n        rw [String.append_assoc, String.append_assoc]\n        congr 1\n        exact asString_cons_eq cur '(' rest\n      · -- balance + 1 ≠ 0\n        have hrtb : returns_to_balance rest (balance + 1) := rtb_cons_open rest balance h\n        rw [ih hparen_rest _ _ _ hrtb (fun hb => absurd hb h2)]\n        rw [String.append_assoc, String.append_assoc]\n        congr 1\n        exact asString_cons_eq cur '(' rest\n    · -- c = ')'\n      simp only [show ¬(')' = '(') from by decide, if_false]\n      split_ifs with h3\n      · -- balance - 1 = 0\n        have hrtb : returns_to_balance rest 0 := by\n          have := rtb_cons_close rest balance h; simp [returns_to_balance] at *; omega\n        rw [ih hparen_rest _ _ _ hrtb (fun _ => rfl)]\n        rw [List.reverse_cons, List.foldl_append]\n        simp [List.asString]\n        rw [String.append_assoc, String.append_assoc]\n        congr 1\n        exact asString_cons_eq cur ')' rest\n      · -- balance - 1 ≠ 0\n        have hrtb : returns_to_balance rest (balance - 1) := rtb_cons_close rest balance h\n        rw [ih hparen_rest _ _ _ hrtb (fun hb => absurd hb h3)]\n        rw [String.append_assoc, String.append_assoc]\n        congr 1\n        exact asString_cons_eq cur ')' rest\n\n-- The main invariant about Impl.implementation.aux\n-- When called with the right conditions, all elements of the result are balanced with one group\nprivate lemma aux_groups_good (cs : List Char) : ∀ (cur : List Char) (balance : Int) (acc : List String),\n    balance = (cur.count '(' : Int) - (cur.count ')' : Int) →\n    (∀ i, 0 < i → i ≤ cur.length → (cur.take i).count '(' > (cur.take i).count ')') →\n    balance ≥ 0 →\n    (∀ s ∈ acc, balanced_paren_non_computable s '(' ')' ∧ count_paren_groups s = 1) →\n    (∀ c ∈ cs, c = '(' ∨ c = ')') →\n    (∀ i ≤ cs.length, balance + (cs.take i).count '(' - (cs.take i).count ')' ≥ 0) →\n    balance + (cs.count '(' : Int) - (cs.count ')' : Int) = 0 →\n    ∀ s ∈ (Impl.implementation.aux cs cur balance acc), balanced_paren_non_computable s '(' ')' ∧ count_paren_groups s = 1 := by\n  induction cs with\n  | nil =>\n    intro cur balance acc hA hB hC hD hE hF hG s hs\n    simp [Impl.implementation.aux] at hs\n    exact hD s hs\n  | cons c rest ih =>\n    intro cur balance acc hA hB hC hD hE hF hG s hs\n    have hc : c = '(' ∨ c = ')' := hE c List.mem_cons_self\n    have hE_rest : ∀ c ∈ rest, c = '(' ∨ c = ')' := fun c hc => hE c (List.mem_cons_of_mem _ hc)\n    simp only [Impl.implementation.aux] at hs\n    rcases hc with rfl | rfl\n    · -- c = '('\n      simp only [if_true] at hs\n      split_ifs at hs with h2\n      · -- balance + 1 = 0: impossible since balance ≥ 0\n        omega\n      · -- balance + 1 ≠ 0\n        apply ih (cur ++ ['(']) (balance + 1) acc _ _ _ hD hE_rest _ _ s hs\n        · simp [List.count_append, hA]; omega\n        · intro i hi_pos hi\n          simp only [List.length_append, List.length_singleton] at hi\n          by_cases h : i ≤ cur.length\n          · rw [List.take_append_of_le_length h]\n            exact hB i hi_pos h\n          · push_neg at h\n            have hi_eq : i = cur.length + 1 := by omega\n            subst hi_eq\n            rw [List.take_append, List.take_of_length_le (by omega)]\n            simp [List.count_append]\n            have := hF 0 (by simp); simp at this\n            omega\n        · omega\n        · intro i hi\n          have := hF (i + 1) (by simp; omega)\n          simp at this; omega\n        · simp at hG ⊢; omega\n    · -- c = ')'\n      simp only [show ¬(')' = '(') from by decide, if_false] at hs\n      split_ifs at hs with h3\n      · -- balance - 1 = 0: emit group (cur ++ [')']).asString\n        apply ih [] 0 ((cur ++ [')']).asString :: acc) _ _ _ _ hE_rest _ _ s hs\n        · simp [List.count_append]\n        · intro i hi_pos hi; simp at hi; omega\n        · omega\n        · intro s' hs'\n          simp at hs'\n          rcases hs' with rfl | hs'\n          · constructor\n            · apply group_balanced\n              · omega\n              · exact hB\n            · apply group_count_one\n              · omega\n              · exact hB\n          · exact hD s' hs'\n        · intro i hi\n          have := hF (i + 1) (by simp; omega)\n          simp at this; omega\n        · simp at hG ⊢; omega\n      · -- balance - 1 ≠ 0\n        have hno_pos : balance > 1 := by\n          have := hF 1 (by simp); simp at this; omega\n        apply ih (cur ++ [')']) (balance - 1) acc _ _ _ hD hE_rest _ _ s hs\n        · simp [List.count_append, hA]; omega\n        · intro i hi_pos hi\n          simp only [List.length_append, List.length_singleton] at hi\n          by_cases h : i ≤ cur.length\n          · rw [List.take_append_of_le_length h]\n            exact hB i hi_pos h\n          · push_neg at h\n            have hi_eq : i = cur.length + 1 := by omega\n            subst hi_eq\n            rw [List.take_append, List.take_of_length_le (by omega)]\n            simp [List.count_append]\n            omega\n        · linarith\n        · intro i hi\n          have := hF (i + 1) (by simp; omega)\n          simp at this; omega\n        · simp at hG ⊢; omega\n\n-- Correctness theorem: Impl.implementation satisfies reference_spec\nprivate theorem reference_correctness\n(paren_string: String)\n: reference_spec Impl.implementation paren_string := by\n  simp only [reference_spec]\n  refine ⟨Impl.implementation paren_string, rfl, ?_⟩\n  intro h_balanced\n  -- The filtered string\n  let filtered := paren_string.toList.filter (fun c => c == '(' ∨ c == ')')\n  -- The result is Impl.implementation.aux filtered [] 0 []\n  have himpl : Impl.implementation paren_string = Impl.implementation.aux filtered [] 0 [] := by\n    simp [Impl.implementation, filtered]\n  -- Helper: all chars in filtered are '(' or ')'\n  have hparen : ∀ c ∈ filtered, c = '(' ∨ c = ')' := by\n    intro c hc\n    simp [filtered, List.mem_filter] at hc\n    exact hc.2\n  -- Helper: filtered is balanced (returns to balance 0)\n  have hrtb : returns_to_balance filtered 0 := by\n    simp only [returns_to_balance]\n    simp only [balanced_paren_non_computable] at h_balanced\n    obtain ⟨_, h2⟩ := h_balanced\n    simp only [List.asString, String.toList] at h2\n    have heq : paren_string.data.filter (fun c => decide ((c == '(') = true ∨ (c == ')') = true)) =\n               paren_string.data.filter (fun c => c == '(' ∨ c == ')') := by\n      simp [beq_iff_eq, Bool.decide_or]\n    rw [heq] at h2\n    simp only [String.toList, filtered]\n    omega\n  -- Helper: prefix balanced condition\n  have hprefix : ∀ j ≤ filtered.length, (0 : Int) + (filtered.take j).count '(' - (filtered.take j).count ')' ≥ 0 := by\n    intro j hj\n    simp only [balanced_paren_non_computable] at h_balanced\n    obtain ⟨h1, _⟩ := h_balanced\n    simp only [List.asString, String.toList] at h1\n    have heq : paren_string.data.filter (fun c => decide ((c == '(') = true ∨ (c == ')') = true)) =\n               paren_string.data.filter (fun c => c == '(' ∨ c == ')') := by\n      simp [beq_iff_eq, Bool.decide_or]\n    have hlen : (paren_string.data.filter (fun c => decide ((c == '(') = true ∨ (c == ')') = true))).length =\n                (paren_string.data.filter (fun c => c == '(' ∨ c == ')')).length := by\n      rw [heq]\n    simp only [String.toList, filtered] at hj ⊢\n    rw [← hlen] at hj\n    have := h1 j hj\n    rw [heq] at this\n    omega\n  constructor\n  · -- Part 1: concatenation of result equals filtered string\n    rw [himpl]\n    have := aux_concat_inv filtered hparen [] 0 [] hrtb (fun _ => rfl)\n    simp only [List.asString] at this ⊢\n    rw [this]\n    simp [filtered, beq_iff_eq, Bool.decide_or, String.toList]\n  · -- Part 2: each element is balanced with one group\n    rw [himpl]\n    intro str hstr\n    exact aux_groups_good filtered [] 0 []\n      (by simp [List.count_append])\n      (fun i hi_pos hi => by simp at hi; omega)\n      (by omega)\n      (fun s hs => by simp at hs)\n      hparen\n      (by intro i hi; have := hprefix i hi; simp at this ⊢; omega)\n      (by have := hrtb; simp [returns_to_balance] at this ⊢; omega)\n      str hstr\n\n\n\n\ntheorem correctness (paren_string : String) :\n    Spec.problem_spec Impl.implementation paren_string := by\n  intro h_pre\n  obtain ⟨result, heq, hspec⟩ := reference_correctness paren_string\n  have hfiltered : (paren_string.toList.filter (fun c => c == '(' ∨ c == ')')) =\n      paren_string.toList.filter (fun c => c = '(' ∨ c = ')') := by\n    simp only [beq_iff_eq]\n  rw [← heq] at hspec\n  simpa only [Spec.postcondition, hfiltered] using\n    hspec (by simpa only [Spec.precondition, hfiltered] using h_pre)\n\nend Proof\n\nend P001\n"
+  },
+  "generated_evaluation": {
+    "dataset": "StandardProgramTests",
+    "file": "clever-improving/CleverDataset/StandardProgramTests/evaluation/Problem1.json",
+    "present": true,
+    "schema": "python-reference-evaluation-v1",
+    "complete": true,
+    "target_per_polarity": 20,
+    "positive_count": 20,
+    "negative_count": 20,
+    "evaluation": {
+      "schema": "python-reference-evaluation-v1",
+      "problem_id": 1,
+      "function": "separate_paren_groups",
+      "reference_problem_id": 1,
+      "reference_sha256": "464c1465d5dbdf81777dab90f452cf22371867ee1349fed5d983ef0492c1f621",
+      "reference_mapping_reason": null,
+      "source_cases_sha256": "f030dce33fdf9b5bd9e194309745f86e6537079559d9d23939e821cc15df5287",
+      "label_rule": "candidate_output == reference(*deepcopy(inputs)) using Python equality",
+      "lean_output_type_hint": "List String",
+      "value_format": "tagged Python runtime values; decode with export_evaluation.decode",
+      "target_per_polarity": 20,
+      "complete": true,
+      "positive": [
+        {
+          "input_id": "5614c17939953f535206b016ea49ad5875cfd8e9ce4998c5cc65494614b073eb",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "() (())"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              },
+              {
+                "type": "str",
+                "value": "(())"
+              }
+            ]
+          },
+          "case_id": "1:positive:001",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              },
+              {
+                "type": "str",
+                "value": "(())"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "5104c7e4e10bcaf704eb2888315d3b44ece382514312cbf19b0ec5f20e5803b8",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()()"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              },
+              {
+                "type": "str",
+                "value": "()"
+              }
+            ]
+          },
+          "case_id": "1:positive:002",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              },
+              {
+                "type": "str",
+                "value": "()"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "e421001c6fdcaeb562536da539ca15c485b3525fc0f8ee2f771879b336fe92e7",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "abc"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:positive:003",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "57fb8d4dfa71b3533167638f12b3bfc4223d2b5a1559d9bd81744b4841e31898",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "((()))"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "((()))"
+              }
+            ]
+          },
+          "case_id": "1:positive:004",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "((()))"
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "65fa82b65a0cc8de99bca0c587da89ef37d3f027750d139ae185ef0633d8696d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": ""
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:positive:005",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "bc19ca4c849426842f646a12a7c26f79a5b12df926108f32e538ef5a3ee60046",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:positive:006",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "514435c2476863f0a968dbb9912fb87c4c0f03bececeae9792d524a32b972be6",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "b"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:positive:007",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "3dd51f888747362e712ec3f72d729a57708d615d32610f3e85dfb0a38e3a3f1b",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "c"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:positive:008",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "7bbb6e8885d5a28aa51a7bec81bcc2275c8dacb309eed34be756014aa9311a28",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "d"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:positive:009",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "4c06583c42389ba8aa3a8ab1a4098c3338768ec3ba6e7f5cc78525625f6bf241",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "aa"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:positive:010",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "daf61de00f59b23e13c46051ee627d646914ac7dccc923e2a78c6d8cd21ac542",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "ab"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:positive:011",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "6f1b679a1d3ba4f014a9bafb2b0a9d40546398a6397cc8e0da339024ff980b25",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "ba"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:positive:012",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "a8db38c8661e39ca38591e3ce4308a0e4edb146194b13e2349f98665ebed5467",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "hello"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:positive:013",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "ac86830a0e426d4cf9ba1d0c3f94e48d315d3aaaa57059bab39bb79bcae400b5",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "0"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:positive:014",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "981198ca78cd3c517c9914b4d74a6a8a35343502a3e189c9d2c2e1d61a196543",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "1"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:positive:015",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "179ccf15898b503386041d8bb70a2409fd655a7cb3f4a82b665e5624d198b608",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "00"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:positive:016",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "cf3f3f67fb6a51aae78f5041820c99c2dc8cafc70a124d9ba19f01074a1ba020",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "01"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:positive:017",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "410d39dd6b6f0d968c7f1e9cd3d00765f5e287ecab8b4a388ebd93c58dd35917",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "10"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:positive:018",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "10490160fc24ebc71140c8d9f4a931aea20fda0fe6461f17ab95fd9a739f6b51",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "11"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:positive:019",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "2a7003aac6d140c7c1d5536d23553dbc19d60d115aff29ab3a967cbcb458ec85",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              }
+            ]
+          },
+          "case_id": "1:positive:020",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              }
+            ]
+          },
+          "expected_label": true
+        }
+      ],
+      "negative": [
+        {
+          "input_id": "5614c17939953f535206b016ea49ad5875cfd8e9ce4998c5cc65494614b073eb",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "() (())"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              },
+              {
+                "type": "str",
+                "value": "(())"
+              }
+            ]
+          },
+          "case_id": "1:negative:001",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "5104c7e4e10bcaf704eb2888315d3b44ece382514312cbf19b0ec5f20e5803b8",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()()"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              },
+              {
+                "type": "str",
+                "value": "()"
+              }
+            ]
+          },
+          "case_id": "1:negative:002",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "e421001c6fdcaeb562536da539ca15c485b3525fc0f8ee2f771879b336fe92e7",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "abc"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:negative:003",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "__oracle_mutant__"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "57fb8d4dfa71b3533167638f12b3bfc4223d2b5a1559d9bd81744b4841e31898",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "((()))"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "((()))"
+              }
+            ]
+          },
+          "case_id": "1:negative:004",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "65fa82b65a0cc8de99bca0c587da89ef37d3f027750d139ae185ef0633d8696d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": ""
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:negative:005",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "__oracle_mutant__"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "bc19ca4c849426842f646a12a7c26f79a5b12df926108f32e538ef5a3ee60046",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:negative:006",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "__oracle_mutant__"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "514435c2476863f0a968dbb9912fb87c4c0f03bececeae9792d524a32b972be6",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "b"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:negative:007",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "__oracle_mutant__"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "3dd51f888747362e712ec3f72d729a57708d615d32610f3e85dfb0a38e3a3f1b",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "c"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:negative:008",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "__oracle_mutant__"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "7bbb6e8885d5a28aa51a7bec81bcc2275c8dacb309eed34be756014aa9311a28",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "d"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:negative:009",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "__oracle_mutant__"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "4c06583c42389ba8aa3a8ab1a4098c3338768ec3ba6e7f5cc78525625f6bf241",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "aa"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:negative:010",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "__oracle_mutant__"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "daf61de00f59b23e13c46051ee627d646914ac7dccc923e2a78c6d8cd21ac542",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "ab"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:negative:011",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "__oracle_mutant__"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "6f1b679a1d3ba4f014a9bafb2b0a9d40546398a6397cc8e0da339024ff980b25",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "ba"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:negative:012",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "__oracle_mutant__"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "a8db38c8661e39ca38591e3ce4308a0e4edb146194b13e2349f98665ebed5467",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "hello"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:negative:013",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "__oracle_mutant__"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "ac86830a0e426d4cf9ba1d0c3f94e48d315d3aaaa57059bab39bb79bcae400b5",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "0"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:negative:014",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "__oracle_mutant__"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "981198ca78cd3c517c9914b4d74a6a8a35343502a3e189c9d2c2e1d61a196543",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "1"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:negative:015",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "__oracle_mutant__"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "179ccf15898b503386041d8bb70a2409fd655a7cb3f4a82b665e5624d198b608",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "00"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:negative:016",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "__oracle_mutant__"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "cf3f3f67fb6a51aae78f5041820c99c2dc8cafc70a124d9ba19f01074a1ba020",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "01"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:negative:017",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "__oracle_mutant__"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "410d39dd6b6f0d968c7f1e9cd3d00765f5e287ecab8b4a388ebd93c58dd35917",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "10"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:negative:018",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "__oracle_mutant__"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "10490160fc24ebc71140c8d9f4a931aea20fda0fe6461f17ab95fd9a739f6b51",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "11"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": []
+          },
+          "case_id": "1:negative:019",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "__oracle_mutant__"
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "2a7003aac6d140c7c1d5536d23553dbc19d60d115aff29ab3a967cbcb458ec85",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              }
+            ]
+          },
+          "case_id": "1:negative:020",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        }
+      ],
+      "rejected": []
+    }
+  },
+  "review_notes": [
+    "expected_label is defined by pinned Python reference equality",
+    "generated evaluation labels are not Lean reference proofs",
+    "type-incompatible values must remain UNKNOWN in Lean-based metrics"
+  ],
+  "standard_program": {
+    "dataset": "StandardProgramTests/reference_python",
+    "file": "clever-improving/CleverDataset/StandardProgramTests/reference_python/1.py",
+    "problem_id": 1,
+    "sha256": "bf69daa0b7bffde509f6d04e9299bb50378b38badcb9a64bd3e8fee6cc546ccf",
+    "python_source": "from typing import List\n\n\ndef separate_paren_groups(paren_string: str) -> List[str]:\n    \"\"\"Input to this function is a string containing multiple groups of nested parentheses. Your goal is to\n    separate those group into separate strings and return the list of those.\n    Separate groups are balanced (each open brace is properly closed) and not nested within each other\n    Ignore any spaces in the input string.\n    >>> separate_paren_groups('( ) (( )) (( )( ))')\n    ['()', '(())', '(()())']\n    \"\"\"\n    result = []\n    current_string = []\n    current_depth = 0\n\n    for c in paren_string:\n        if c == \"(\":\n            current_depth += 1\n            current_string.append(c)\n        elif c == \")\":\n            current_depth -= 1\n            current_string.append(c)\n\n            if current_depth == 0:\n                result.append(\"\".join(current_string))\n                current_string.clear()\n\n    return result\n",
+    "mapping_reason": null
+  }
+}

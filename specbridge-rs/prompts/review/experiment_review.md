@@ -1,0 +1,3 @@
+# Public review protocol
+
+Review the supplied predicate for the current task using the public requirements and permitted support. The NLFP is advisory. Report only findings with a public basis and source evidence. Respect the supplied artifact contract, verdict and finding schema, and exact source and public bindings. If public evidence is insufficient, report the uncertainty. A review pass records that no supported violation was found. Return one complete JSON value in a single fenced `json` block.

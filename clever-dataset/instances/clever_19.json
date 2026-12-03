@@ -1,0 +1,933 @@
+{
+  "schema": "clever-dataset-review/v1",
+  "task_id": "clever_19",
+  "problem_id": 19,
+  "source": {
+    "dataset": "clever-improved",
+    "file": "clever-improving/CleverDataset/ImprovedMickey/Problem19.lean",
+    "sha256": "2e5b412547270e43180dfad6cec7482ce46a1ba7b044654b10758472e8da49f9",
+    "lean_source": "import CleverImports\n\n/-\nFunction: def sort_numbers(numbers: str) -> str\n\nInput is a nonempty sequence of number words separated by single spaces, with no leading or trailing spaces.\nValid choices are 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight' and 'nine'.\nReturn the same words, including duplicates, sorted by numerical value from smallest to largest\nand joined by single spaces.\n-/\n\nnamespace P019\n\nnamespace Spec\n\n-- Ground-truth specification\n\ndef precondition\n    (numbers : String) : Prop :=\n  let word_to_number_map : String → Int := fun word =>\n    match word with\n    | \"zero\" => 0\n    | \"one\" => 1\n    | \"two\" => 2\n    | \"three\" => 3\n    | \"four\" => 4\n    | \"five\" => 5\n    | \"six\" => 6\n    | \"seven\" => 7\n    | \"eight\" => 8\n    | \"nine\" => 9\n    | _ => -1\n  let is_sorted_asc : List Int → Bool := fun numbers =>\n    let rec helper : List Int → Bool → Bool := fun numbers sorted =>\n      match numbers with\n      | [] => sorted\n      | [x] => sorted\n      | x :: y :: rest =>\n          if x <= y then\n            helper (y :: rest) true\n          else\n            false\n    helper numbers true\n  let numbers_split := numbers.splitOn \" \"\n  let numbers_mapped :=\n    numbers_split.map word_to_number_map\n  -- Precondition\n  ¬ -1 ∈ numbers_mapped\n\ndef postcondition\n    (numbers : String)\n    (h_pre : precondition numbers)\n    (implementation :\n      (numbers : String) →\n      (h_pre : precondition numbers) →\n      String)\n    (result : String) : Prop :=\n  let word_to_number_map : String → Int := fun word =>\n    match word with\n    | \"zero\" => 0\n    | \"one\" => 1\n    | \"two\" => 2\n    | \"three\" => 3\n    | \"four\" => 4\n    | \"five\" => 5\n    | \"six\" => 6\n    | \"seven\" => 7\n    | \"eight\" => 8\n    | \"nine\" => 9\n    | _ => -1\n  let is_sorted_asc : List Int → Bool := fun numbers =>\n    let rec helper : List Int → Bool → Bool := fun numbers sorted =>\n      match numbers with\n      | [] => sorted\n      | [x] => sorted\n      | x :: y :: rest =>\n          if x <= y then\n            helper (y :: rest) true\n          else\n            false\n    helper numbers true\n  let numbers_split := numbers.splitOn \" \"\n  let numbers_mapped :=\n    numbers_split.map word_to_number_map\n  -- Precondition\n  let result_split := result.splitOn \" \"\n    let result_mapped :=\n      result_split.map word_to_number_map\n    -- output has same length\n    result_split.length = numbers_split.length\n    ∧\n    -- same multiset\n    numbers_mapped.isPerm result_mapped = true\n    ∧\n    -- sorted\n    is_sorted_asc result_mapped = true\n\ndef problem_spec\n    (implementation : String → String)\n    (numbers : String) : Prop :=\n  ∀ h_pre : precondition numbers,\n    postcondition numbers h_pre\n      (fun numbers _ => implementation numbers)\n      (implementation numbers)\n\nend Spec\n\nnamespace Impl\n\n-- Ground-truth implementation\ndef implementation (numbers: String) : String :=\nlet word_to_number_map : String → Int := fun word =>\n  match word with\n  | \"zero\" => 0\n  | \"one\" => 1\n  | \"two\" => 2\n  | \"three\" => 3\n  | \"four\" => 4\n  | \"five\" => 5\n  | \"six\" => 6\n  | \"seven\" => 7\n  | \"eight\" => 8\n  | \"nine\" => 9\n  | _ => -1;\nlet number_to_word_map : Int → String := fun number =>\n  match number with\n  | 0 => \"zero\"\n  | 1 => \"one\"\n  | 2 => \"two\"\n  | 3 => \"three\"\n  | 4 => \"four\"\n  | 5 => \"five\"\n  | 6 => \"six\"\n  | 7 => \"seven\"\n  | 8 => \"eight\"\n  | 9 => \"nine\"\n  | _ => \"invalid\";\nlet numbers_split := numbers.splitOn \" \";\nlet numbers_mapped_to_numbers := numbers_split.map word_to_number_map;\nlet sorted_numbers := numbers_mapped_to_numbers.mergeSort;\nlet sorted_numbers_mapped_to_words := sorted_numbers.map number_to_word_map;\nlet join: List String → String := fun words =>\n  let head := words.head!;\n  let tail := words.drop 1;\n  tail.foldl (fun acc word => acc ++ \" \" ++ word) head;\njoin sorted_numbers_mapped_to_words\n\nend Impl\n\nnamespace Proof\n\nprivate lemma pos_sub' (a b : Nat) : (⟨a⟩ : String.Pos) - ⟨b⟩ = ⟨a - b⟩ := by\n  have h : ((⟨a⟩ : String.Pos) - ⟨b⟩).byteIdx = a - b := by simp only [HSub.hSub, Sub.sub]\n  exact String.Pos.ext h\n\nprivate lemma atEnd_helper' (pre tok rest : List Char) :\n    (⟨pre ++ tok ++ rest⟩ : String).atEnd ⟨String.utf8Len pre + String.utf8Len tok⟩ = rest.isEmpty := by\n  rw [show String.utf8Len pre + String.utf8Len tok = String.utf8Len (pre ++ tok) from by rw [String.utf8Len_append]]\n  cases rest with\n  | nil =>\n    simp only [List.append_nil, List.isEmpty_nil]\n    rw [show (⟨pre ++ tok⟩ : String) = ⟨pre ++ tok ++ []⟩ from by simp]\n    exact (String.atEnd_of_valid (pre ++ tok) []).mpr rfl\n  | cons c cs =>\n    simp only [List.isEmpty_cons]\n    have h := (String.atEnd_of_valid (pre ++ tok) (c :: cs))\n    cases hb : (⟨pre ++ tok ++ c :: cs⟩ : String).atEnd ⟨String.utf8Len (pre ++ tok)⟩ with\n    | true => have := h.mp hb; simp at this\n    | false => rfl\n\nprivate lemma extract_helper' (pre tok rest : List Char) :\n    (⟨pre ++ tok ++ rest⟩ : String).extract ⟨String.utf8Len pre⟩ ⟨String.utf8Len pre + String.utf8Len tok⟩ = ⟨tok⟩ :=\n  String.extract_of_valid pre tok rest\n\nprivate lemma get_helper' (pre tok : List Char) (c : Char) (cs : List Char) :\n    (⟨pre ++ tok ++ c :: cs⟩ : String).get ⟨String.utf8Len pre + String.utf8Len tok⟩ = c := by\n  rw [show String.utf8Len pre + String.utf8Len tok = String.utf8Len (pre ++ tok) from by rw [String.utf8Len_append]]\n  rw [String.get_of_valid (pre ++ tok) (c :: cs)]\n  simp\n\nprivate lemma next_helper' (pre tok : List Char) (c : Char) (cs : List Char) :\n    (⟨pre ++ tok ++ c :: cs⟩ : String).next ⟨String.utf8Len pre + String.utf8Len tok⟩ =\n    ⟨String.utf8Len pre + String.utf8Len tok + c.utf8Size⟩ := by\n  rw [show String.utf8Len pre + String.utf8Len tok = String.utf8Len (pre ++ tok) from by rw [String.utf8Len_append]]\n  rw [String.next_of_valid (pre ++ tok) c cs]\n\nprivate lemma splitOnAux_helper' (pre tok rest : List Char) (r : List String) :\n    String.splitOnAux ⟨pre ++ tok ++ rest⟩ \" \"\n      ⟨String.utf8Len pre⟩\n      ⟨String.utf8Len pre + String.utf8Len tok⟩\n      0 r\n    = r.reverse ++ (List.splitOnP.go (· == ' ') rest tok.reverse).map String.mk := by\n  induction rest generalizing pre tok r with\n  | nil =>\n    rw [String.splitOnAux.eq_1]\n    rw [atEnd_helper' pre tok []]\n    simp only [List.isEmpty_nil, ite_true]\n    simp only [List.splitOnP.go]\n    rw [extract_helper' pre tok []]\n    simp [List.reverse_cons, List.reverse_reverse]\n  | cons c cs ih =>\n    rw [String.splitOnAux.eq_1]\n    rw [atEnd_helper' pre tok (c :: cs)]\n    simp only [List.isEmpty_cons, Bool.false_eq_true, ite_false]\n    rw [get_helper' pre tok c cs]\n    by_cases hc : c = ' '\n    · subst hc\n      simp only [show (' ' == \" \".get 0) = true from by native_decide, ite_true]\n      rw [next_helper' pre tok ' ' cs]\n      simp only [show (\" \" : String).next 0 = ⟨1⟩ from by native_decide]\n      simp only [show (\" \" : String).atEnd ⟨1⟩ = true from by native_decide, ite_true]\n      simp only [show (' ' : Char).utf8Size = 1 from by native_decide]\n      rw [pos_sub' (String.utf8Len pre + String.utf8Len tok + 1) 1]\n      simp only [show String.utf8Len pre + String.utf8Len tok + 1 - 1 = String.utf8Len pre + String.utf8Len tok from by omega]\n      rw [extract_helper' pre tok (' ' :: cs)]\n      rw [show (⟨pre ++ tok ++ ' ' :: cs⟩ : String) = ⟨(pre ++ tok ++ [' ']) ++ [] ++ cs⟩ from by simp]\n      have hlen1 : String.utf8Len pre + String.utf8Len tok + 1 = String.utf8Len (pre ++ tok ++ [' ']) := by\n        simp [String.utf8Len_append, String.utf8Len_cons, String.utf8Len_nil,\n              show (' ' : Char).utf8Size = 1 from by native_decide]\n        omega\n      rw [show String.utf8Len pre + String.utf8Len tok + 1 = String.utf8Len (pre ++ tok ++ [' ']) from hlen1]\n      have h := ih (pre ++ tok ++ [' ']) [] (⟨tok⟩ :: r)\n      simp only [String.utf8Len_nil, Nat.add_zero] at h\n      exact h ▸ by\n        simp [List.splitOnP.go, List.reverse_cons, List.reverse_reverse, List.map_cons, List.append_assoc]\n    · simp only [show (c == \" \".get 0) = false from by\n          simp [BEq.beq, hc, show (\" \" : String).get 0 = ' ' from by native_decide]]\n      rw [show (⟨String.utf8Len pre + String.utf8Len tok⟩ : String.Pos) - 0 =\n          ⟨String.utf8Len pre + String.utf8Len tok⟩ from ?_]\n      · rw [next_helper' pre tok c cs]\n        rw [show (⟨pre ++ tok ++ c :: cs⟩ : String) = ⟨pre ++ (tok ++ [c]) ++ cs⟩ from by simp [List.append_assoc]]\n        rw [show String.utf8Len pre + String.utf8Len tok + c.utf8Size = String.utf8Len pre + String.utf8Len (tok ++ [c]) from by\n          simp [String.utf8Len_append, String.utf8Len_cons, String.utf8Len_nil]; omega]\n        rw [ih pre (tok ++ [c]) r]\n        simp [List.splitOnP.go, show (c == ' ') = false from by simp [BEq.beq, hc], List.reverse_append]\n      · rw [show (0 : String.Pos) = ⟨0⟩ from rfl]\n        rw [pos_sub' (String.utf8Len pre + String.utf8Len tok) 0]\n        simp\n\nprivate lemma string_splitOn_eq_list' (s : String) :\n    s.splitOn \" \" = (s.data.splitOn ' ').map String.mk := by\n  simp only [String.splitOn, show ((\" \" : String) == \"\") = false from by decide]\n  simp only [Bool.false_eq_true, ite_false]\n  conv_lhs => rw [show s = ⟨[] ++ [] ++ s.data⟩ from by cases s; simp]\n  have h := splitOnAux_helper' [] [] s.data []\n  simp only [String.utf8Len_nil, Nat.add_zero] at h\n  exact h ▸ by simp [List.splitOn, List.splitOnP]\n\nprivate lemma list_splitOn_no_space' (l : List Char) (h : ' ' ∉ l) :\n    List.splitOn ' ' l = [l] := by\n  induction l with\n  | nil => simp [List.splitOn, List.splitOnP_nil]\n  | cons c cs ih =>\n    simp only [List.mem_cons, not_or] at h\n    have hc : c ≠ ' ' := Ne.symm h.1\n    have hcs : ' ' ∉ cs := h.2\n    rw [List.splitOn, List.splitOnP_cons]\n    simp [show (c == ' ') = false from by simp [BEq.beq, hc]]\n    rw [← List.splitOn]\n    rw [ih hcs]\n    simp [List.modifyHead]\n\nprivate lemma list_splitOn_append_right' (l1 l2 : List Char) (h : ' ' ∉ l2) :\n    List.splitOn ' ' (l1 ++ [' '] ++ l2) = List.splitOn ' ' l1 ++ [l2] := by\n  have hl2 : List.splitOn ' ' l2 = [l2] := list_splitOn_no_space' l2 h\n  induction l1 with\n  | nil =>\n    simp [List.splitOn, List.splitOnP_cons, List.splitOnP_nil]\n    rw [← List.splitOn]\n    rw [hl2]\n  | cons c cs ih =>\n    simp only [List.cons_append]\n    rw [List.splitOn, List.splitOnP_cons]\n    by_cases hc : c = ' '\n    · subst hc\n      simp [List.splitOn, List.splitOnP_cons]\n      rw [← List.splitOn]\n      rw [show cs ++ ' ' :: l2 = cs ++ [' '] ++ l2 from by simp]\n      rw [ih]\n      rfl\n    · simp only [show (c == ' ') = false from by simp [BEq.beq, hc]]\n      simp only [Bool.false_eq_true, ite_false]\n      rw [show List.splitOnP (fun x => x == ' ') (cs ++ [' '] ++ l2) = List.splitOn ' ' (cs ++ [' '] ++ l2) from rfl]\n      rw [ih]\n      cases hlen : List.splitOn ' ' cs with\n      | nil =>\n        exact absurd hlen (List.splitOnP_ne_nil (· == ' ') cs ∘ (· ▸ rfl))\n      | cons head tail =>\n        simp only [List.modifyHead, List.cons_append]\n        rw [List.splitOn, List.splitOnP_cons]\n        simp only [show (c == ' ') = false from by simp [BEq.beq, hc], Bool.false_eq_true, ite_false]\n        rw [show List.splitOnP (fun x => x == ' ') cs = List.splitOn ' ' cs from rfl]\n        rw [hlen]\n        rfl\n\nprivate lemma string_splitOn_append_sep' (s t : String) (h : ' ' ∉ t.data) :\n    (s ++ \" \" ++ t).splitOn \" \" = s.splitOn \" \" ++ [t] := by\n  rw [string_splitOn_eq_list' (s ++ \" \" ++ t)]\n  rw [string_splitOn_eq_list' s]\n  simp only [String.data_append]\n  rw [show s.data ++ \" \".data ++ t.data = s.data ++ [' '] ++ t.data from by simp]\n  rw [list_splitOn_append_right' s.data t.data h]\n  simp [List.map_append]\n\n-- The join function used in implementation\nprivate def myJoin : List String → String\n  | [] => \"\"\n  | head :: tail => tail.foldl (fun acc word => acc ++ \" \" ++ word) head\n\nprivate lemma foldl_append' (a b : String) (t : List String) :\n    t.foldl (fun acc word => acc ++ \" \" ++ word) (a ++ b) =\n    a ++ t.foldl (fun acc word => acc ++ \" \" ++ word) b := by\n  induction t generalizing a b with\n  | nil => simp\n  | cons h t ih =>\n    simp only [List.foldl]\n    rw [show a ++ b ++ \" \" ++ h = a ++ (b ++ \" \" ++ h) from by simp [String.append_assoc]]\n    rw [ih]\n\nprivate lemma myJoin_cons_cons' (h h2 : String) (t : List String) :\n    myJoin (h :: h2 :: t) = h ++ \" \" ++ myJoin (h2 :: t) := by\n  simp only [myJoin, List.foldl]\n  rw [show h ++ \" \" ++ h2 = h ++ (\" \" ++ h2) from by simp [String.append_assoc]]\n  rw [foldl_append']\n  rw [foldl_append']\n  simp [String.append_assoc]\n\n-- Key: (s ++ \" \" ++ t).splitOn \" \" = [s] ++ t.splitOn \" \" when ' ' ∉ s.data\nprivate lemma string_splitOn_prepend_sep' (s t : String) (h : ' ' ∉ s.data) :\n    (s ++ \" \" ++ t).splitOn \" \" = [s] ++ t.splitOn \" \" := by\n  rw [string_splitOn_eq_list' (s ++ \" \" ++ t)]\n  rw [string_splitOn_eq_list' t]\n  simp only [String.data_append]\n  rw [show s.data ++ \" \".data ++ t.data = s.data ++ [' '] ++ t.data from by simp]\n  -- Use splitOnP_first: (xs ++ sep :: as).splitOnP p = xs :: as.splitOnP p\n  -- when ∀ x ∈ xs, ¬p x and p sep\n  have hfirst : List.splitOnP (· == ' ') (s.data ++ [' '] ++ t.data) =\n      s.data :: List.splitOnP (· == ' ') t.data := by\n    rw [show s.data ++ [' '] ++ t.data = s.data ++ ' ' :: t.data from by simp]\n    apply List.splitOnP_first\n    · intro x hx\n      simp only [Bool.not_eq_true, beq_eq_false_iff_ne]\n      intro heq\n      exact h (heq ▸ hx)\n    · simp\n  -- List.splitOn ' ' = List.splitOnP (· == ' ') by definition\n  show List.map String.mk (List.splitOnP (· == ' ') (s.data ++ [' '] ++ t.data)) =\n      [s] ++ List.map String.mk (List.splitOnP (· == ' ') t.data)\n  rw [hfirst]\n  simp [List.map_cons]\n\n-- Key: (myJoin xs).splitOn \" \" = xs when no element contains ' ' and xs ≠ []\nprivate lemma splitOn_myJoin' (xs : List String) (hne : xs ≠ []) (hno_space : ∀ s ∈ xs, ' ' ∉ s.data) :\n    (myJoin xs).splitOn \" \" = xs := by\n  induction xs with\n  | nil => contradiction\n  | cons x xs ih =>\n    cases xs with\n    | nil =>\n      simp [myJoin]\n      rw [string_splitOn_eq_list']\n      have hx : ' ' ∉ x.data := hno_space x List.mem_cons_self\n      rw [list_splitOn_no_space' x.data hx]\n      simp\n    | cons x2 xs2 =>\n      rw [myJoin_cons_cons']\n      have hx : ' ' ∉ x.data := hno_space x List.mem_cons_self\n      have hrest : ∀ s ∈ x2 :: xs2, ' ' ∉ s.data := fun s hs =>\n        hno_space s (List.mem_cons_of_mem x hs)\n      rw [string_splitOn_prepend_sep' x (myJoin (x2 :: xs2)) hx]\n      rw [ih (List.cons_ne_nil _ _) hrest]\n      simp\n\n-- Key: s.splitOn \" \" ≠ []\nprivate lemma splitOn_ne_nil' (s : String) : s.splitOn \" \" ≠ [] := by\n  rw [string_splitOn_eq_list']\n  intro h\n  simp at h\n  exact List.splitOnP_ne_nil (· == ' ') s.data h\n\n-- Helper: word_to_number_map (number_to_word_map n) = n for valid n\nprivate def w2n' : String → Int := fun word =>\n  match word with\n  | \"zero\" => 0 | \"one\" => 1 | \"two\" => 2 | \"three\" => 3 | \"four\" => 4\n  | \"five\" => 5 | \"six\" => 6 | \"seven\" => 7 | \"eight\" => 8 | \"nine\" => 9\n  | _ => -1\n\nprivate def n2w' : Int → String := fun number =>\n  match number with\n  | 0 => \"zero\" | 1 => \"one\" | 2 => \"two\" | 3 => \"three\" | 4 => \"four\"\n  | 5 => \"five\" | 6 => \"six\" | 7 => \"seven\" | 8 => \"eight\" | 9 => \"nine\"\n  | _ => \"invalid\"\n\n-- The range of w2n' is {-1, 0, ..., 9}\nprivate lemma w2n_range (word : String) :\n    w2n' word = 0 ∨ w2n' word = 1 ∨ w2n' word = 2 ∨ w2n' word = 3 ∨ w2n' word = 4 ∨\n    w2n' word = 5 ∨ w2n' word = 6 ∨ w2n' word = 7 ∨ w2n' word = 8 ∨ w2n' word = 9 ∨\n    w2n' word = -1 := by\n  simp only [w2n']\n  split <;> simp\n\n-- w2n' (n2w' n) = n for n ∈ {0,...,9}\nprivate lemma w2n_n2w_of_valid (n : Int)\n    (hval : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨\n            n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 ∨ n = 9) : w2n' (n2w' n) = n := by\n  rcases hval with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> simp [w2n', n2w']\n\n-- n2w' produces words with no space for n ∈ {0,...,9}\nprivate lemma n2w_no_space_of_valid (n : Int)\n    (hval : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨\n            n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 ∨ n = 9) : ' ' ∉ (n2w' n).data := by\n  rcases hval with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> simp [n2w']\n\n-- If n ≠ -1 and n is in the range of w2n', then n ∈ {0,...,9}\nprivate lemma w2n_range_ne_neg1 (n : Int) (h : n ≠ -1)\n    (hrange : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨\n              n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 ∨ n = 9 ∨ n = -1) :\n    n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨\n    n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 ∨ n = 9 := by\n  rcases hrange with h0|h1|h2|h3|h4|h5|h6|h7|h8|h9|hm1\n  all_goals (first | exact Or.inl ‹_› | exact Or.inr (Or.inl ‹_›) |\n             exact Or.inr (Or.inr (Or.inl ‹_›)) |\n             exact Or.inr (Or.inr (Or.inr (Or.inl ‹_›))) |\n             exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ‹_›)))) |\n             exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ‹_›))))) |\n             exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ‹_›)))))) |\n             exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ‹_›))))))) |\n             exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ‹_›)))))))) |\n             exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ‹_›)))))))) |\n             (exfalso; exact h hm1))\n\ntheorem correctness\n(numbers: String)\n: Spec.problem_spec Impl.implementation numbers := by\n  intro h_pre\n  unfold Spec.postcondition Impl.implementation\n  simp only\n  set w2n : String → Int := fun word =>\n    match word with\n    | \"zero\" => 0 | \"one\" => 1 | \"two\" => 2 | \"three\" => 3 | \"four\" => 4\n    | \"five\" => 5 | \"six\" => 6 | \"seven\" => 7 | \"eight\" => 8 | \"nine\" => 9\n    | _ => -1 with hw2n\n  set n2w : Int → String := fun number =>\n    match number with\n    | 0 => \"zero\" | 1 => \"one\" | 2 => \"two\" | 3 => \"three\" | 4 => \"four\"\n    | 5 => \"five\" | 6 => \"six\" | 7 => \"seven\" | 8 => \"eight\" | 9 => \"nine\"\n    | _ => \"invalid\" with hn2w\n  let join : List String → String := fun xs =>\n    let head := xs.head!\n    let tail := xs.drop 1\n    tail.foldl (fun acc word => acc ++ \" \" ++ word) head\n  set ns := numbers.splitOn \" \" with hns\n  set nm := ns.map w2n with hnm\n  set sn := nm.mergeSort with hsn\n  set sw := sn.map n2w with hsw\n  change ¬ -1 ∈ nm at h_pre\n  have hjoin_eq : join = myJoin := by\n    funext xs\n    cases xs with\n    | nil => simp [join, myJoin]\n    | cons h t => simp [join, myJoin]\n  have hw2n_eq : w2n = w2n' := by funext word; simp [hw2n, w2n']\n  have hn2w_eq : n2w = n2w' := by funext n; simp [hn2w, n2w']\n  have hns_ne : ns ≠ [] := splitOn_ne_nil' numbers\n  have hnm_ne : nm ≠ [] := by simp [hnm]; exact hns_ne\n  have hsn_ne : sn ≠ [] := by\n    have hlen := @List.length_mergeSort Int (fun a b => decide (a ≤ b)) nm\n    intro heq\n    rw [hsn] at heq\n    rw [heq] at hlen\n    simp at hlen\n    exact hnm_ne (List.length_eq_zero_iff.mp hlen.symm)\n  have hsw_ne : sw ≠ [] := by\n    intro heq\n    simp [hsw] at heq\n    exact hsn_ne heq\n  have hn_valid : ∀ n ∈ nm, n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨\n      n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 ∨ n = 9 := by\n    intro n hn_in_nm\n    have hn_ne : n ≠ -1 := fun heq => h_pre (heq ▸ hn_in_nm)\n    simp [hnm] at hn_in_nm\n    obtain ⟨word, _, rfl⟩ := hn_in_nm\n    rw [hw2n_eq]\n    exact w2n_range_ne_neg1 (w2n' word) (by rw [← hw2n_eq]; exact hn_ne) (w2n_range word)\n  have hsw_no_space : ∀ s ∈ sw, ' ' ∉ s.data := by\n    intro s hs\n    simp [hsw] at hs\n    obtain ⟨n, hn_mem, rfl⟩ := hs\n    have hn_in_nm : n ∈ nm := (List.mergeSort_perm nm _).mem_iff.mp hn_mem\n    rw [hn2w_eq]\n    exact n2w_no_space_of_valid n (hn_valid n hn_in_nm)\n  have hraw_join :\n      (sw.drop 1).foldl (fun acc word => acc ++ \" \" ++ word) sw.head! = myJoin sw := by\n    cases sw <;> simp [myJoin]\n  rw [hraw_join]\n  have hresult_split : (myJoin sw).splitOn \" \" = sw :=\n    splitOn_myJoin' sw hsw_ne hsw_no_space\n  have hsw_map : sw.map w2n = sn := by\n    simp only [hsw]\n    rw [List.map_map]\n    have heq : ∀ n ∈ sn, (w2n ∘ n2w) n = n := by\n      intro n hn_mem\n      simp only [Function.comp]\n      have hn_in_nm : n ∈ nm := (List.mergeSort_perm nm _).mem_iff.mp hn_mem\n      rw [hw2n_eq, hn2w_eq]\n      exact w2n_n2w_of_valid n (hn_valid n hn_in_nm)\n    simpa using List.map_eq_map_iff.mpr heq\n  rw [hresult_split]\n  refine ⟨?_, ?_, ?_⟩\n  · simp [hsw, hsn, hnm, List.length_map, List.length_mergeSort]\n  · rw [hsw_map]\n    exact List.isPerm_iff.mpr (List.mergeSort_perm nm _).symm\n  · rw [hsw_map]\n    have hpairwise : sn.Pairwise (fun a b => decide (a ≤ b) = true) := by\n      rw [hsn]\n      apply List.sorted_mergeSort\n      · intro a b c hab hbc\n        simp only [decide_eq_true_eq] at *\n        exact le_trans hab hbc\n      · intro a b\n        simp only [decide_eq_true_eq, Bool.or_eq_true]\n        exact (le_total a b).imp id id\n    have key : ∀ (l : List Int), l.Pairwise (fun a b => decide (a ≤ b) = true) →\n        Spec.postcondition.helper l true = true := by\n      intro l\n      induction l with\n      | nil => simp [Spec.postcondition.helper]\n      | cons x xs ih =>\n        cases xs with\n        | nil => simp [Spec.postcondition.helper]\n        | cons y ys =>\n          intro hpw\n          simp only [List.pairwise_cons] at hpw\n          obtain ⟨hxy_all, hpw_rest⟩ := hpw\n          have hxy : x ≤ y := by\n            have h := hxy_all y List.mem_cons_self\n            simpa only [decide_eq_true_eq] using h\n          simp only [Spec.postcondition.helper, if_pos hxy]\n          apply ih\n          simp only [List.pairwise_cons]\n          exact hpw_rest\n    exact key sn hpairwise\n\nend Proof\n\nend P019\n"
+  },
+  "generated_evaluation": {
+    "dataset": "StandardProgramTests",
+    "file": "clever-improving/CleverDataset/StandardProgramTests/evaluation/Problem19.json",
+    "present": true,
+    "schema": "python-reference-evaluation-v1",
+    "complete": true,
+    "target_per_polarity": 20,
+    "positive_count": 20,
+    "negative_count": 20,
+    "evaluation": {
+      "schema": "python-reference-evaluation-v1",
+      "problem_id": 19,
+      "function": "sort_numbers",
+      "reference_problem_id": 19,
+      "reference_sha256": "87b64884bd6d975b360ebf3292114006500c249dd3c68c21977b705eb7a5004f",
+      "reference_mapping_reason": null,
+      "source_cases_sha256": "34794ebfb0414034d0cff21796827f97d853c87b59302aa4459f3d89d318b206",
+      "label_rule": "candidate_output == reference(*deepcopy(inputs)) using Python equality",
+      "lean_output_type_hint": "String",
+      "value_format": "tagged Python runtime values; decode with export_evaluation.decode",
+      "target_per_polarity": 20,
+      "complete": true,
+      "positive": [
+        {
+          "input_id": "8fe53c2d6db9e2ae50220feb27b344dc9833dac6f331848b0d69e606e8f1fc4c",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "zero"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "zero"
+          },
+          "case_id": "19:positive:001",
+          "candidate_output": {
+            "type": "str",
+            "value": "zero"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "2eec06a2b7374a04166f5fdf9182c36ac832ec1db4194133fac1d1f2ad26519e",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "one"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "one"
+          },
+          "case_id": "19:positive:002",
+          "candidate_output": {
+            "type": "str",
+            "value": "one"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "49e346ff2468f5eb29d46ce4b59cf249298b60f64992f15277a819ae596118a1",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "two"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "two"
+          },
+          "case_id": "19:positive:003",
+          "candidate_output": {
+            "type": "str",
+            "value": "two"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "5df4e4c392598f88086571937d130127aae4a5151721e751d284647c25f0e0d1",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "three"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "three"
+          },
+          "case_id": "19:positive:004",
+          "candidate_output": {
+            "type": "str",
+            "value": "three"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "c1dcdc51e3f776d6d6d7d93c9f042fe81897735539f9e28bccf10202cd613e25",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "four"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "four"
+          },
+          "case_id": "19:positive:005",
+          "candidate_output": {
+            "type": "str",
+            "value": "four"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "bd855587d36fdca77170e62d47d1f4eeba92d3aae5f9e19de7c56d1b6044ce6e",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "five"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "five"
+          },
+          "case_id": "19:positive:006",
+          "candidate_output": {
+            "type": "str",
+            "value": "five"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "4a94c70a1685e5b487150dbd029847e031c9a9ba5517766a7ca0145081cd1362",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "six"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "six"
+          },
+          "case_id": "19:positive:007",
+          "candidate_output": {
+            "type": "str",
+            "value": "six"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "8edf2aec4ad6f674b1c52dea135d553162b971ce18c67d06dd44ac5a4a9f485c",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "seven"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "seven"
+          },
+          "case_id": "19:positive:008",
+          "candidate_output": {
+            "type": "str",
+            "value": "seven"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "d86766a5f1ca0fb731966ac428a8fa2f10c4acfa04d46f9b27bc5328a51229c3",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "eight"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "eight"
+          },
+          "case_id": "19:positive:009",
+          "candidate_output": {
+            "type": "str",
+            "value": "eight"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "f33649c849da857810236526e98b4bd800ba4dfaeaf26a6642d006204506ead7",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "nine"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "nine"
+          },
+          "case_id": "19:positive:010",
+          "candidate_output": {
+            "type": "str",
+            "value": "nine"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "da13407bb1eccf8c1e68a4b94f630c3cabe04acaee09dcb72b6fda143f2b4294",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "one two"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "one two"
+          },
+          "case_id": "19:positive:011",
+          "candidate_output": {
+            "type": "str",
+            "value": "one two"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "e6f45264fd7a65869e79050b135ccdb158c7e6b06c856fd33f13632a3477e643",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "two one"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "one two"
+          },
+          "case_id": "19:positive:012",
+          "candidate_output": {
+            "type": "str",
+            "value": "one two"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "071f27b617cfb5344b3f4d34dbf08d4823d4cd5cc33c50678c6cda182c81e0eb",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "three one five"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "one three five"
+          },
+          "case_id": "19:positive:013",
+          "candidate_output": {
+            "type": "str",
+            "value": "one three five"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "29cfd592ccf603bbeeeee77340e8b6e7640987466e1169f63539b79beef956d2",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "nine zero"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "zero nine"
+          },
+          "case_id": "19:positive:014",
+          "candidate_output": {
+            "type": "str",
+            "value": "zero nine"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "a714a7e40cf05b316a2aceb625dde10105a9bbb3ab0de82fc73dcb0ca592ba8a",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "four four"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "four four"
+          },
+          "case_id": "19:positive:015",
+          "candidate_output": {
+            "type": "str",
+            "value": "four four"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "df7f797205de49f31cc28f0c4e1be6444beed5741732523a400921bd6d6628bb",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "six two eight"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "two six eight"
+          },
+          "case_id": "19:positive:016",
+          "candidate_output": {
+            "type": "str",
+            "value": "two six eight"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "d0101af2e3d55f9f5179768a48312c1fcaefd700dd734cdfb3bb05b6bc8e002d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "zero one two"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "zero one two"
+          },
+          "case_id": "19:positive:017",
+          "candidate_output": {
+            "type": "str",
+            "value": "zero one two"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "904ca1babb98f6726dd0c10258777e6f8092028607387bad15e14c2a5c7d4134",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "nine eight seven"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "seven eight nine"
+          },
+          "case_id": "19:positive:018",
+          "candidate_output": {
+            "type": "str",
+            "value": "seven eight nine"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "e3e3129269089b80862c4cb65c96ba6cae0afac95db89f7f5ee4636f7dead121",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "five three five"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "three five five"
+          },
+          "case_id": "19:positive:019",
+          "candidate_output": {
+            "type": "str",
+            "value": "three five five"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "806448e197fdd5ffaf9fec8b2ddc21ef52957061f1c7ac81919bc3e4b6fb5610",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "two zero nine one"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "zero one two nine"
+          },
+          "case_id": "19:positive:020",
+          "candidate_output": {
+            "type": "str",
+            "value": "zero one two nine"
+          },
+          "expected_label": true
+        }
+      ],
+      "negative": [
+        {
+          "input_id": "8fe53c2d6db9e2ae50220feb27b344dc9833dac6f331848b0d69e606e8f1fc4c",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "zero"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "zero"
+          },
+          "case_id": "19:negative:001",
+          "candidate_output": {
+            "type": "str",
+            "value": "zero__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "2eec06a2b7374a04166f5fdf9182c36ac832ec1db4194133fac1d1f2ad26519e",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "one"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "one"
+          },
+          "case_id": "19:negative:002",
+          "candidate_output": {
+            "type": "str",
+            "value": "one__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "49e346ff2468f5eb29d46ce4b59cf249298b60f64992f15277a819ae596118a1",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "two"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "two"
+          },
+          "case_id": "19:negative:003",
+          "candidate_output": {
+            "type": "str",
+            "value": "two__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "5df4e4c392598f88086571937d130127aae4a5151721e751d284647c25f0e0d1",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "three"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "three"
+          },
+          "case_id": "19:negative:004",
+          "candidate_output": {
+            "type": "str",
+            "value": "three__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "c1dcdc51e3f776d6d6d7d93c9f042fe81897735539f9e28bccf10202cd613e25",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "four"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "four"
+          },
+          "case_id": "19:negative:005",
+          "candidate_output": {
+            "type": "str",
+            "value": "four__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "bd855587d36fdca77170e62d47d1f4eeba92d3aae5f9e19de7c56d1b6044ce6e",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "five"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "five"
+          },
+          "case_id": "19:negative:006",
+          "candidate_output": {
+            "type": "str",
+            "value": "five__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "4a94c70a1685e5b487150dbd029847e031c9a9ba5517766a7ca0145081cd1362",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "six"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "six"
+          },
+          "case_id": "19:negative:007",
+          "candidate_output": {
+            "type": "str",
+            "value": "six__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "8edf2aec4ad6f674b1c52dea135d553162b971ce18c67d06dd44ac5a4a9f485c",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "seven"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "seven"
+          },
+          "case_id": "19:negative:008",
+          "candidate_output": {
+            "type": "str",
+            "value": "seven__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "d86766a5f1ca0fb731966ac428a8fa2f10c4acfa04d46f9b27bc5328a51229c3",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "eight"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "eight"
+          },
+          "case_id": "19:negative:009",
+          "candidate_output": {
+            "type": "str",
+            "value": "eight__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "f33649c849da857810236526e98b4bd800ba4dfaeaf26a6642d006204506ead7",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "nine"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "nine"
+          },
+          "case_id": "19:negative:010",
+          "candidate_output": {
+            "type": "str",
+            "value": "nine__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "da13407bb1eccf8c1e68a4b94f630c3cabe04acaee09dcb72b6fda143f2b4294",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "one two"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "one two"
+          },
+          "case_id": "19:negative:011",
+          "candidate_output": {
+            "type": "str",
+            "value": "one two__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "e6f45264fd7a65869e79050b135ccdb158c7e6b06c856fd33f13632a3477e643",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "two one"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "one two"
+          },
+          "case_id": "19:negative:012",
+          "candidate_output": {
+            "type": "str",
+            "value": "one two__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "071f27b617cfb5344b3f4d34dbf08d4823d4cd5cc33c50678c6cda182c81e0eb",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "three one five"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "one three five"
+          },
+          "case_id": "19:negative:013",
+          "candidate_output": {
+            "type": "str",
+            "value": "one three five__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "29cfd592ccf603bbeeeee77340e8b6e7640987466e1169f63539b79beef956d2",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "nine zero"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "zero nine"
+          },
+          "case_id": "19:negative:014",
+          "candidate_output": {
+            "type": "str",
+            "value": "zero nine__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "a714a7e40cf05b316a2aceb625dde10105a9bbb3ab0de82fc73dcb0ca592ba8a",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "four four"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "four four"
+          },
+          "case_id": "19:negative:015",
+          "candidate_output": {
+            "type": "str",
+            "value": "four four__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "df7f797205de49f31cc28f0c4e1be6444beed5741732523a400921bd6d6628bb",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "six two eight"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "two six eight"
+          },
+          "case_id": "19:negative:016",
+          "candidate_output": {
+            "type": "str",
+            "value": "two six eight__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "d0101af2e3d55f9f5179768a48312c1fcaefd700dd734cdfb3bb05b6bc8e002d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "zero one two"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "zero one two"
+          },
+          "case_id": "19:negative:017",
+          "candidate_output": {
+            "type": "str",
+            "value": "zero one two__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "904ca1babb98f6726dd0c10258777e6f8092028607387bad15e14c2a5c7d4134",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "nine eight seven"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "seven eight nine"
+          },
+          "case_id": "19:negative:018",
+          "candidate_output": {
+            "type": "str",
+            "value": "seven eight nine__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "e3e3129269089b80862c4cb65c96ba6cae0afac95db89f7f5ee4636f7dead121",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "five three five"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "three five five"
+          },
+          "case_id": "19:negative:019",
+          "candidate_output": {
+            "type": "str",
+            "value": "three five five__reference_mutant__"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "806448e197fdd5ffaf9fec8b2ddc21ef52957061f1c7ac81919bc3e4b6fb5610",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "two zero nine one"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "str",
+            "value": "zero one two nine"
+          },
+          "case_id": "19:negative:020",
+          "candidate_output": {
+            "type": "str",
+            "value": "zero one two nine__reference_mutant__"
+          },
+          "expected_label": false
+        }
+      ],
+      "rejected": []
+    }
+  },
+  "review_notes": [
+    "expected_label is defined by pinned Python reference equality",
+    "generated evaluation labels are not Lean reference proofs",
+    "type-incompatible values must remain UNKNOWN in Lean-based metrics"
+  ],
+  "standard_program": {
+    "dataset": "StandardProgramTests/reference_python",
+    "file": "clever-improving/CleverDataset/StandardProgramTests/reference_python/19.py",
+    "problem_id": 19,
+    "sha256": "0ca68a5249881c13c7ff82254eae58d115c8a308a409ff5229ef72f847f39547",
+    "python_source": "from typing import List\n\n\ndef sort_numbers(numbers: str) -> str:\n    \"\"\"Input is a space-delimited string of numberals from 'zero' to 'nine'.\n    Valid choices are 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight' and 'nine'.\n    Return the string with numbers sorted from smallest to largest\n    >>> sort_numbers('three one five')\n    'one three five'\n    \"\"\"\n    value_map = {\n        \"zero\": 0,\n        \"one\": 1,\n        \"two\": 2,\n        \"three\": 3,\n        \"four\": 4,\n        \"five\": 5,\n        \"six\": 6,\n        \"seven\": 7,\n        \"eight\": 8,\n        \"nine\": 9,\n    }\n    return \" \".join(\n        sorted([x for x in numbers.split(\" \") if x], key=lambda x: value_map[x])\n    )\n",
+    "mapping_reason": null
+  }
+}

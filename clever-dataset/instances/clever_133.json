@@ -1,0 +1,1173 @@
+{
+  "schema": "clever-dataset-review/v1",
+  "task_id": "clever_133",
+  "problem_id": 133,
+  "source": {
+    "dataset": "clever-improved",
+    "file": "clever-improving/CleverDataset/ImprovedMickey/Problem133.lean",
+    "sha256": "194a8fc8d798cbb2f7d30162f840543319c99cb1ab5b95d4df0a2eb7b8064263",
+    "lean_source": "import CleverImports\n\n/-\nFunction: def sum_squares(lst: List[float]) -> int\n\nYou are given a list of numbers.\nYou need to return the sum of squared numbers in the given list,\nround each element in the list to the upper int(Ceiling) first.\n-/\n\nnamespace P133\n\nnamespace Spec\n\n-- Ground-truth specification\n\ndef precondition\n    (lst : List Rat) : Prop :=\n  True\n\ndef postcondition\n    (lst : List Rat)\n    (h_pre : precondition lst)\n    (implementation :\n      (lst : List Rat) →\n      (h_pre : precondition lst) →\n      Int)\n    (result : Int) : Prop :=\n  result = (lst.map (fun x => x.ceil ^ 2)).sum\n\ndef problem_spec\n    (implementation : List Rat → Int)\n    (lst : List Rat) : Prop :=\n  ∀ h_pre : precondition lst,\n    postcondition lst h_pre\n      (fun lst _ => implementation lst)\n      (implementation lst)\n\nend Spec\n\nnamespace Impl\n\ndef implementation (lst : List Rat) : Int :=\n  (lst.map (fun x => x.ceil ^ 2)).sum\n\nend Impl\n\nnamespace Proof\n\nopen Impl\n\n-- Correctness theorem: implementation satisfies problem_spec\ntheorem correctness\n(lst: List Rat)\n: Spec.problem_spec Impl.implementation lst := by\n  intro _\n  rfl\n\nend Proof\n\nend P133\n"
+  },
+  "generated_evaluation": {
+    "dataset": "StandardProgramTests",
+    "file": "clever-improving/CleverDataset/StandardProgramTests/evaluation/Problem133.json",
+    "present": true,
+    "schema": "python-reference-evaluation-v1",
+    "complete": true,
+    "target_per_polarity": 20,
+    "positive_count": 20,
+    "negative_count": 20,
+    "evaluation": {
+      "schema": "python-reference-evaluation-v1",
+      "problem_id": 133,
+      "function": "sum_squares",
+      "reference_problem_id": 133,
+      "reference_sha256": "4ce782e063c80803e0368a885d61ed9776b5573cea1c4610d8e64bcdd9406d68",
+      "reference_mapping_reason": null,
+      "source_cases_sha256": "b849a9487169b6c8f09a5119bf22072a41aebd58de16defd97d44c5571ffc3c2",
+      "label_rule": "candidate_output == reference(*deepcopy(inputs)) using Python equality",
+      "lean_output_type_hint": "Int",
+      "value_format": "tagged Python runtime values; decode with export_evaluation.decode",
+      "target_per_polarity": 20,
+      "complete": true,
+      "positive": [
+        {
+          "input_id": "7461b5472e9b42a91d6e31475678743c8d9e2ba297f9f674e992914933c4ac35",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "1"
+          },
+          "case_id": "133:positive:001",
+          "candidate_output": {
+            "type": "int",
+            "value": "1"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "45114bf337c654a97f180bd8c536bd2625edd21516272348bbab1c595cfc2d55",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-10",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "100"
+          },
+          "case_id": "133:positive:002",
+          "candidate_output": {
+            "type": "int",
+            "value": "100"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "89e705233e299aedbd398b4b067629d0b379056d5161650ad52b0191b4ede9b6",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-9",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "81"
+          },
+          "case_id": "133:positive:003",
+          "candidate_output": {
+            "type": "int",
+            "value": "81"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "db9cf576728023c5cfeff4046ccea5838da100973dd3c2bc15c10e10b85d5842",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-8",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "64"
+          },
+          "case_id": "133:positive:004",
+          "candidate_output": {
+            "type": "int",
+            "value": "64"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "3772055862c5aafb1706ec4e65711726d764a42f0b02424c58415b36a812dbb4",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-7",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "49"
+          },
+          "case_id": "133:positive:005",
+          "candidate_output": {
+            "type": "int",
+            "value": "49"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "170c2d97573d016d6baf59710ce5bc7eb1864cd346e91260ebec9558868e97bf",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-6",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "36"
+          },
+          "case_id": "133:positive:006",
+          "candidate_output": {
+            "type": "int",
+            "value": "36"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "440fe910c8044fda3c070d35f71691a765fc5a2c0c03f615abb6ef45127fb2fa",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-5",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "25"
+          },
+          "case_id": "133:positive:007",
+          "candidate_output": {
+            "type": "int",
+            "value": "25"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "8a62fad8f4452ce1f4ae86f9a3e0a1967183f9e3fbcec082dfa69b4acaf22dd7",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-4",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "16"
+          },
+          "case_id": "133:positive:008",
+          "candidate_output": {
+            "type": "int",
+            "value": "16"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "479eb745817fc59dd8448bfbb092dc341247805693b92c341b89e93822ea522d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-3",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "9"
+          },
+          "case_id": "133:positive:009",
+          "candidate_output": {
+            "type": "int",
+            "value": "9"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "a4ff588e7ed9a80eca9b25dca6bcf8ace1d4959c39aba270838b907188087d1c",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-2",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "4"
+          },
+          "case_id": "133:positive:010",
+          "candidate_output": {
+            "type": "int",
+            "value": "4"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "5f3c2926c85c874403a128b850a065bc8df98122c0c664a0107e3eed714f7972",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-1",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "1"
+          },
+          "case_id": "133:positive:011",
+          "candidate_output": {
+            "type": "int",
+            "value": "1"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "a6a30018cb12b7779a0e5127881f19ef81694e48eda16f555155649c67c83067",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "0",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "0"
+          },
+          "case_id": "133:positive:012",
+          "candidate_output": {
+            "type": "int",
+            "value": "0"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "313c91248cfc1880311bf90c2fa703bc03cd07a13e0544673f3d9f4428df8184",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "2",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "4"
+          },
+          "case_id": "133:positive:013",
+          "candidate_output": {
+            "type": "int",
+            "value": "4"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "d653745eb6bcf5da705b80b22e508fb852efd3c6f0e6417f1dfb0c1938af9d1b",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "3",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "9"
+          },
+          "case_id": "133:positive:014",
+          "candidate_output": {
+            "type": "int",
+            "value": "9"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "02214a6e5ef1bed48b8e9058f3412b335cdced126a85ce7ba1698bbfdd6c6f35",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "4",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "16"
+          },
+          "case_id": "133:positive:015",
+          "candidate_output": {
+            "type": "int",
+            "value": "16"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "0b385ffbbad514862d1c0a43304150b0ab80ba5e14e8e79d2e4c5c142f109b3d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "5",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "25"
+          },
+          "case_id": "133:positive:016",
+          "candidate_output": {
+            "type": "int",
+            "value": "25"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "ebda6cc42093330dba78b81fdd35f4d9478a4b78519a58ea6e28ad8d0ea64214",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "6",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "36"
+          },
+          "case_id": "133:positive:017",
+          "candidate_output": {
+            "type": "int",
+            "value": "36"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "1e559610a13b1b6f5b8e9ba13efb37038e7562055c3aeab4be27c2318e7ae9ec",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "7",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "49"
+          },
+          "case_id": "133:positive:018",
+          "candidate_output": {
+            "type": "int",
+            "value": "49"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "ade20af93ef492024e07f2883b1fbf3a716882da5b7d3ca797df53237fa80111",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "8",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "64"
+          },
+          "case_id": "133:positive:019",
+          "candidate_output": {
+            "type": "int",
+            "value": "64"
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "cd7d34c97a6492aacc2cb19f01ad008230dacd1c0543d5fb5369e1e4479ef48c",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "9",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "81"
+          },
+          "case_id": "133:positive:020",
+          "candidate_output": {
+            "type": "int",
+            "value": "81"
+          },
+          "expected_label": true
+        }
+      ],
+      "negative": [
+        {
+          "input_id": "7461b5472e9b42a91d6e31475678743c8d9e2ba297f9f674e992914933c4ac35",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "1"
+          },
+          "case_id": "133:negative:001",
+          "candidate_output": {
+            "type": "int",
+            "value": "2"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "45114bf337c654a97f180bd8c536bd2625edd21516272348bbab1c595cfc2d55",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-10",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "100"
+          },
+          "case_id": "133:negative:002",
+          "candidate_output": {
+            "type": "int",
+            "value": "101"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "89e705233e299aedbd398b4b067629d0b379056d5161650ad52b0191b4ede9b6",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-9",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "81"
+          },
+          "case_id": "133:negative:003",
+          "candidate_output": {
+            "type": "int",
+            "value": "82"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "db9cf576728023c5cfeff4046ccea5838da100973dd3c2bc15c10e10b85d5842",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-8",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "64"
+          },
+          "case_id": "133:negative:004",
+          "candidate_output": {
+            "type": "int",
+            "value": "65"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "3772055862c5aafb1706ec4e65711726d764a42f0b02424c58415b36a812dbb4",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-7",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "49"
+          },
+          "case_id": "133:negative:005",
+          "candidate_output": {
+            "type": "int",
+            "value": "50"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "170c2d97573d016d6baf59710ce5bc7eb1864cd346e91260ebec9558868e97bf",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-6",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "36"
+          },
+          "case_id": "133:negative:006",
+          "candidate_output": {
+            "type": "int",
+            "value": "37"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "440fe910c8044fda3c070d35f71691a765fc5a2c0c03f615abb6ef45127fb2fa",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-5",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "25"
+          },
+          "case_id": "133:negative:007",
+          "candidate_output": {
+            "type": "int",
+            "value": "26"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "8a62fad8f4452ce1f4ae86f9a3e0a1967183f9e3fbcec082dfa69b4acaf22dd7",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-4",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "16"
+          },
+          "case_id": "133:negative:008",
+          "candidate_output": {
+            "type": "int",
+            "value": "17"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "479eb745817fc59dd8448bfbb092dc341247805693b92c341b89e93822ea522d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-3",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "9"
+          },
+          "case_id": "133:negative:009",
+          "candidate_output": {
+            "type": "int",
+            "value": "10"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "a4ff588e7ed9a80eca9b25dca6bcf8ace1d4959c39aba270838b907188087d1c",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-2",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "4"
+          },
+          "case_id": "133:negative:010",
+          "candidate_output": {
+            "type": "int",
+            "value": "5"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "5f3c2926c85c874403a128b850a065bc8df98122c0c664a0107e3eed714f7972",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "-1",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "1"
+          },
+          "case_id": "133:negative:011",
+          "candidate_output": {
+            "type": "int",
+            "value": "2"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "a6a30018cb12b7779a0e5127881f19ef81694e48eda16f555155649c67c83067",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "0",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "0"
+          },
+          "case_id": "133:negative:012",
+          "candidate_output": {
+            "type": "int",
+            "value": "1"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "313c91248cfc1880311bf90c2fa703bc03cd07a13e0544673f3d9f4428df8184",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "2",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "4"
+          },
+          "case_id": "133:negative:013",
+          "candidate_output": {
+            "type": "int",
+            "value": "5"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "d653745eb6bcf5da705b80b22e508fb852efd3c6f0e6417f1dfb0c1938af9d1b",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "3",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "9"
+          },
+          "case_id": "133:negative:014",
+          "candidate_output": {
+            "type": "int",
+            "value": "10"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "02214a6e5ef1bed48b8e9058f3412b335cdced126a85ce7ba1698bbfdd6c6f35",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "4",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "16"
+          },
+          "case_id": "133:negative:015",
+          "candidate_output": {
+            "type": "int",
+            "value": "17"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "0b385ffbbad514862d1c0a43304150b0ab80ba5e14e8e79d2e4c5c142f109b3d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "5",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "25"
+          },
+          "case_id": "133:negative:016",
+          "candidate_output": {
+            "type": "int",
+            "value": "26"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "ebda6cc42093330dba78b81fdd35f4d9478a4b78519a58ea6e28ad8d0ea64214",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "6",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "36"
+          },
+          "case_id": "133:negative:017",
+          "candidate_output": {
+            "type": "int",
+            "value": "37"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "1e559610a13b1b6f5b8e9ba13efb37038e7562055c3aeab4be27c2318e7ae9ec",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "7",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "49"
+          },
+          "case_id": "133:negative:018",
+          "candidate_output": {
+            "type": "int",
+            "value": "50"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "ade20af93ef492024e07f2883b1fbf3a716882da5b7d3ca797df53237fa80111",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "8",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "64"
+          },
+          "case_id": "133:negative:019",
+          "candidate_output": {
+            "type": "int",
+            "value": "65"
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "cd7d34c97a6492aacc2cb19f01ad008230dacd1c0543d5fb5369e1e4479ef48c",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "fraction",
+                    "numerator": "9",
+                    "denominator": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "int",
+            "value": "81"
+          },
+          "case_id": "133:negative:020",
+          "candidate_output": {
+            "type": "int",
+            "value": "82"
+          },
+          "expected_label": false
+        }
+      ],
+      "rejected": []
+    }
+  },
+  "review_notes": [
+    "expected_label is defined by pinned Python reference equality",
+    "generated evaluation labels are not Lean reference proofs",
+    "type-incompatible values must remain UNKNOWN in Lean-based metrics"
+  ],
+  "standard_program": {
+    "dataset": "StandardProgramTests/reference_python",
+    "file": "clever-improving/CleverDataset/StandardProgramTests/reference_python/133.py",
+    "problem_id": 133,
+    "sha256": "b903f86f0a9df720b26626db80927abb35a48154aaf524fa2e6b024225397502",
+    "python_source": "def sum_squares(lst):\n    \"\"\"You are given a list of numbers.\n    You need to return the sum of squared numbers in the given list,\n    round each element in the list to the upper int(Ceiling) first.\n    Examples:\n    For lst = [1,2,3] the output should be 14\n    For lst = [1,4,9] the output should be 98\n    For lst = [1,3,5,7] the output should be 84\n    For lst = [1.4,4.2,0] the output should be 29\n    For lst = [-2.4,1,1] the output should be 6\n\n\n    \"\"\"\n    import math\n\n    squared = 0\n    for i in lst:\n        squared += math.ceil(i) ** 2\n    return squared\n",
+    "mapping_reason": null
+  }
+}

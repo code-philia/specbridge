@@ -1,0 +1,1813 @@
+{
+  "schema": "clever-dataset-review/v1",
+  "task_id": "clever_112",
+  "problem_id": 112,
+  "source": {
+    "dataset": "clever-improved",
+    "file": "clever-improving/CleverDataset/ImprovedMickey/Problem112.lean",
+    "sha256": "99d608ccf8b51fe27c852c7c5cd8e497e4e14601f5dd1016abc92b2c10d9bf9c",
+    "lean_source": "import CleverImports\n\n/-\nFunction: def reverse_delete(s : str, c : str) -> (str, bool)\n\nWe are given two strings s and c, you have to deleted all the characters in s that are equal to any character in c\nthen check if the result string is palindrome.\nA string is called palindrome if it reads the same backward as forward.\nYou should return a tuple containing the result string and True/False for the check.\n-- Note: We assume the deletions preserve the order of the remaining characters.\n-/\n\nnamespace P112\n\nnamespace Spec\n\n-- Ground-truth specification\n\ndef precondition\n    (s : String)\n    (c : String) : Prop :=\n  True\n\ndef postcondition\n    (s : String)\n    (c : String)\n    (h_pre : precondition s c)\n    (implementation :\n      (s : String) →\n      (c : String) →\n      (h_pre : precondition s c) →\n      String × Bool)\n    (result : String × Bool) : Prop :=\n  result.1 = String.mk (s.data.filter (fun ch => ch ∉ c.data)) ∧\n    result.2 = decide (List.Palindrome result.1.data)\n\ndef problem_spec\n    (implementation : String → String → String × Bool)\n    (s : String)\n    (c : String) : Prop :=\n  ∀ h_pre : precondition s c,\n    postcondition s c h_pre\n      (fun s c _ => implementation s c)\n      (implementation s c)\n\nend Spec\n\nnamespace Impl\n\ndef implementation (s: String) (c: String) : String × Bool :=\n  let result_str := String.mk (s.data.filter (fun ch => ch ∉ c.data))\n  (result_str, decide (List.Palindrome result_str.data))\n\nend Impl\n\nnamespace Proof\n\nopen Impl\n\n-- Correctness theorem: implementation satisfies problem_spec\ntheorem correctness\n(s c: String)\n: Spec.problem_spec Impl.implementation s c\n:= by\n  intro _\n  exact ⟨rfl, rfl⟩\n\nend Proof\n\nend P112\n"
+  },
+  "generated_evaluation": {
+    "dataset": "StandardProgramTests",
+    "file": "clever-improving/CleverDataset/StandardProgramTests/evaluation/Problem112.json",
+    "present": true,
+    "schema": "python-reference-evaluation-v1",
+    "complete": true,
+    "target_per_polarity": 20,
+    "positive_count": 20,
+    "negative_count": 20,
+    "evaluation": {
+      "schema": "python-reference-evaluation-v1",
+      "problem_id": 112,
+      "function": "reverse_delete",
+      "reference_problem_id": 112,
+      "reference_sha256": "8df37c8133a4a7c57d0ae0c33ed120451b58d97c2f10e25667468d2e850fa997",
+      "reference_mapping_reason": null,
+      "source_cases_sha256": "26386710913d20781e90a0a977fc49bdef5dc01abe390e13aedfd59e060a0a88",
+      "label_rule": "candidate_output == reference(*deepcopy(inputs)) using Python equality",
+      "lean_output_type_hint": "String × Bool",
+      "value_format": "tagged Python runtime values; decode with export_evaluation.decode",
+      "target_per_polarity": 20,
+      "complete": true,
+      "positive": [
+        {
+          "input_id": "b0d4daf2216dff82093a230bad6f3dda9297e7d55a82ddac668d3d98ed5933d1",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "a"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": ""
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:positive:001",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": ""
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "162b5265306ab6836b90458a0fdce7a0beb18bc78d721908b9c8395481bdf5b1",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": ""
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": ""
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:positive:002",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": ""
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "73719e186eced6425391ce2c78891470ddd2cbfbb8bd209e941f3f219e110829",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "b"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "b"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:positive:003",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "b"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "e1de361717033b51d583d2606024087cd284bf7a5207e5110d8e283c17e111ac",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "c"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "c"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:positive:004",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "c"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "d35be5dc5c1cf1927cd7cd8e831f275a4b72c282b60692de07242914caadf6dd",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "d"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "d"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:positive:005",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "d"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "13036e1162e3dedde19fbf3d5902b41091d85c1ae7952e49e2992d75111f018e",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "aa"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": ""
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:positive:006",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": ""
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "9733d003ef750116a3f3051b19359ae561efa17b50fa2dbc425e3a3f70822d25",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "ab"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "b"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:positive:007",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "b"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "a1863733523cd69a52efa2fba1b100a0383cad5ef324a31dbf44c60dae4754c1",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "ba"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "b"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:positive:008",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "b"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "15f09fad3d884ac26dd5b8fb16b64c41f01f6b21da58a0a165a4f1152b430037",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "abc"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "bc"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "case_id": "112:positive:009",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "bc"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "112e455e00a67d63f426f34cc92008cd2f17f472a35aebd2482abb427bdf4a98",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "hello"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "hello"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "case_id": "112:positive:010",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "hello"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "96bb72520412691915d6307389d6f0e2d87d3c3e427918f9049bef3c19565a7f",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "0"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "0"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:positive:011",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "0"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "37d3649675d9649df2a56528f75fafd90551207a8d32136c0918717074356abb",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "1"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "1"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:positive:012",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "1"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "9ad9a3de875df2fe66419128f7edc286705bfcb4c6372e6e257fab2ca15df2be",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "00"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "00"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:positive:013",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "00"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "e504cc2c170e88aa88a58249459157bb299139c542cd6987df32fb6b7120d6ae",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "01"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "01"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "case_id": "112:positive:014",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "01"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "577005cec38090e143f68886f27ef17c9971d353fb25757de1501a47776c15f5",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "10"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "10"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "case_id": "112:positive:015",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "10"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "b9e0a458e140bfaab11d7c4d9f64e328eb4c57e2f3f8983f6c559af81bd32a72",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "11"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "11"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:positive:016",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "11"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "c153336631e810027393088478b7866c495a3c9f506ec4507078070580109957",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "case_id": "112:positive:017",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "b37aeb9e260f10824331cc9829bae725ed04d031a98d2ee25b3cde9977bb2769",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "(())"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "(())"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "case_id": "112:positive:018",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "(())"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "30f5152478eaca5d149a9dc287f9217ef3a6c8fed74d4e9700e031f7d458dfd7",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()()"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "()()"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "case_id": "112:positive:019",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "()()"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "2d9fd52d7a1304cbd3c9da23ff78990959cc56d4b077a136cdbebaea064ef66f",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "(()())"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "(()())"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "case_id": "112:positive:020",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "(()())"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "expected_label": true
+        }
+      ],
+      "negative": [
+        {
+          "input_id": "b0d4daf2216dff82093a230bad6f3dda9297e7d55a82ddac668d3d98ed5933d1",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "a"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": ""
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:negative:001",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "162b5265306ab6836b90458a0fdce7a0beb18bc78d721908b9c8395481bdf5b1",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": ""
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": ""
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:negative:002",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "73719e186eced6425391ce2c78891470ddd2cbfbb8bd209e941f3f219e110829",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "b"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "b"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:negative:003",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "b__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "e1de361717033b51d583d2606024087cd284bf7a5207e5110d8e283c17e111ac",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "c"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "c"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:negative:004",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "c__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "d35be5dc5c1cf1927cd7cd8e831f275a4b72c282b60692de07242914caadf6dd",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "d"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "d"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:negative:005",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "d__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "13036e1162e3dedde19fbf3d5902b41091d85c1ae7952e49e2992d75111f018e",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "aa"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": ""
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:negative:006",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "9733d003ef750116a3f3051b19359ae561efa17b50fa2dbc425e3a3f70822d25",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "ab"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "b"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:negative:007",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "b__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "a1863733523cd69a52efa2fba1b100a0383cad5ef324a31dbf44c60dae4754c1",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "ba"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "b"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:negative:008",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "b__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "15f09fad3d884ac26dd5b8fb16b64c41f01f6b21da58a0a165a4f1152b430037",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "abc"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "bc"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "case_id": "112:negative:009",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "bc__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "112e455e00a67d63f426f34cc92008cd2f17f472a35aebd2482abb427bdf4a98",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "hello"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "hello"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "case_id": "112:negative:010",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "hello__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "96bb72520412691915d6307389d6f0e2d87d3c3e427918f9049bef3c19565a7f",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "0"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "0"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:negative:011",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "0__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "37d3649675d9649df2a56528f75fafd90551207a8d32136c0918717074356abb",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "1"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "1"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:negative:012",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "1__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "9ad9a3de875df2fe66419128f7edc286705bfcb4c6372e6e257fab2ca15df2be",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "00"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "00"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:negative:013",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "00__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "e504cc2c170e88aa88a58249459157bb299139c542cd6987df32fb6b7120d6ae",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "01"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "01"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "case_id": "112:negative:014",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "01__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "577005cec38090e143f68886f27ef17c9971d353fb25757de1501a47776c15f5",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "10"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "10"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "case_id": "112:negative:015",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "10__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "b9e0a458e140bfaab11d7c4d9f64e328eb4c57e2f3f8983f6c559af81bd32a72",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "11"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "11"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "case_id": "112:negative:016",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "11__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": true
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "c153336631e810027393088478b7866c495a3c9f506ec4507078070580109957",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "()"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "case_id": "112:negative:017",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "()__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "b37aeb9e260f10824331cc9829bae725ed04d031a98d2ee25b3cde9977bb2769",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "(())"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "(())"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "case_id": "112:negative:018",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "(())__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "30f5152478eaca5d149a9dc287f9217ef3a6c8fed74d4e9700e031f7d458dfd7",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "()()"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "()()"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "case_id": "112:negative:019",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "()()__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "2d9fd52d7a1304cbd3c9da23ff78990959cc56d4b077a136cdbebaea064ef66f",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "(()())"
+              },
+              {
+                "type": "str",
+                "value": "a"
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "(()())"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "case_id": "112:negative:020",
+          "candidate_output": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "str",
+                "value": "(()())__reference_mutant__"
+              },
+              {
+                "type": "bool",
+                "value": false
+              }
+            ]
+          },
+          "expected_label": false
+        }
+      ],
+      "rejected": []
+    }
+  },
+  "review_notes": [
+    "expected_label is defined by pinned Python reference equality",
+    "generated evaluation labels are not Lean reference proofs",
+    "type-incompatible values must remain UNKNOWN in Lean-based metrics"
+  ],
+  "standard_program": {
+    "dataset": "StandardProgramTests/reference_python",
+    "file": "clever-improving/CleverDataset/StandardProgramTests/reference_python/112.py",
+    "problem_id": 112,
+    "sha256": "811691a56a1176b45e23c4a9191d63816db480aa51f86bd47ef40f5e87b7f7d9",
+    "python_source": "def reverse_delete(s, c):\n    \"\"\"Task\n    We are given two strings s and c, you have to deleted all the characters in s that are equal to any character in c\n    then check if the result string is palindrome.\n    A string is called palindrome if it reads the same backward as forward.\n    You should return a tuple containing the result string and True/False for the check.\n    Example\n    For s = \"abcde\", c = \"ae\", the result should be ('bcd',False)\n    For s = \"abcdef\", c = \"b\"  the result should be ('acdef',False)\n    For s = \"abcdedcba\", c = \"ab\", the result should be ('cdedc',True)\n    \"\"\"\n    s = \"\".join([char for char in s if char not in c])\n    return (s, s[::-1] == s)\n",
+    "mapping_reason": null
+  }
+}

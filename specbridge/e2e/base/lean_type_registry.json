@@ -1,0 +1,25 @@
+{
+  "description": "Lean type names accepted by the NLSpec type AST. observed_in_datasets marks names found in CLEVER/Verina input and output types.",
+  "types": {
+    "Array": {"arity": 1, "observed_in_datasets": true},
+    "Bool": {"arity": 0, "observed_in_datasets": true},
+    "Char": {"arity": 0, "observed_in_datasets": true},
+    "Fin": {"arity": 1, "observed_in_datasets": false},
+    "Float": {"arity": 0, "observed_in_datasets": true},
+    "Int": {"arity": 0, "observed_in_datasets": true},
+    "List": {"arity": 1, "observed_in_datasets": true},
+    "Map": {"arity": 2, "observed_in_datasets": true},
+    "Nat": {"arity": 0, "observed_in_datasets": true},
+    "Option": {"arity": 1, "observed_in_datasets": true},
+    "Prod": {"arity": 2, "observed_in_datasets": true},
+    "Prop": {"arity": 0, "observed_in_datasets": false},
+    "Rat": {"arity": 0, "observed_in_datasets": true},
+    "Set": {"arity": 1, "observed_in_datasets": false},
+    "Std.HashMap": {"arity": 2, "observed_in_datasets": true},
+    "String": {"arity": 0, "observed_in_datasets": true},
+    "Subtype": {"arity": 1, "observed_in_datasets": false},
+    "Type": {"arity": null, "observed_in_datasets": false},
+    "UInt8": {"arity": 0, "observed_in_datasets": true},
+    "Unit": {"arity": 0, "observed_in_datasets": false}
+  }
+}

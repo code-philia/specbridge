@@ -1,0 +1,1433 @@
+{
+  "schema": "clever-dataset-review/v1",
+  "task_id": "clever_113",
+  "problem_id": 113,
+  "source": {
+    "dataset": "clever-improved",
+    "file": "clever-improving/CleverDataset/ImprovedMickey/Problem113.lean",
+    "sha256": "d0e35a1703f2582d0bab80a7ff47ec2e89304d22adf646adbd8659a711757fdc",
+    "lean_source": "import CleverImports\n\n/-\nFunction: def odd_count(lst : list[str]) -> list[str]\n\nGiven a list of ASCII digit strings, produce one output string per input\nstring in the same order. In \"the number of odd elements in the string i\nof the input.\", replace every lowercase i, including those inside words,\nwith the decimal count of odd digits in the corresponding string.\nFor example, [\"1234567\"] yields\n[\"the number of odd elements 4n the str4ng 4 of the 4nput.\"].\n-/\n\nnamespace P113\n\nnamespace Spec\n\n-- Ground-truth specification\n\ndef precondition\n    (lst : List String) : Prop :=\n  lst.all (fun s => s.data.all (fun c => c.isDigit))\n\ndef postcondition\n    (lst : List String)\n    (h_pre : precondition lst)\n    (implementation :\n      (lst : List String) →\n      (h_pre : precondition lst) →\n      List String)\n    (result : List String) : Prop :=\n  List.Forall₂\n      (fun s output =>\n        let numOddDigits :=\n          (s.data.filter (fun c => c.isDigit ∧ c.toNat % 2 = 1)).length\n        output =\n          \"the number of odd elements \" ++ numOddDigits.repr ++\n          \"n the str\" ++ numOddDigits.repr ++\n          \"ng \" ++ numOddDigits.repr ++\n          \" of the \" ++ numOddDigits.repr ++\n          \"nput.\")\n      lst\n      result\n\ndef problem_spec\n    (implementation : List String → List String)\n    (lst : List String) : Prop :=\n  ∀ h_pre : precondition lst,\n    postcondition lst h_pre\n      (fun lst _ => implementation lst)\n      (implementation lst)\n\nend Spec\n\nnamespace Impl\n\ndef implementation (lst: List String) : List String :=\n  lst.map (fun s =>\n    let num_odd_digits := (s.data.filter (fun c => c.isDigit ∧ c.toNat % 2 = 1)).length\n    \"the number of odd elements \" ++ num_odd_digits.repr ++ \"n the str\" ++ num_odd_digits.repr ++ \"ng \" ++ num_odd_digits.repr ++ \" of the \" ++ num_odd_digits.repr ++ \"nput.\")\n\nend Impl\n\nnamespace Proof\n\nopen Impl\n\n-- Correctness theorem: implementation satisfies problem_spec\ntheorem correctness\n(lst: List String)\n: Spec.problem_spec Impl.implementation lst\n:= by\n  intro _\n  unfold Spec.postcondition implementation\n  clear ‹Spec.precondition lst›\n  induction lst with\n  | nil => exact List.Forall₂.nil\n  | cons s ss ih => exact List.Forall₂.cons rfl ih\n\nend Proof\n\nend P113\n"
+  },
+  "generated_evaluation": {
+    "dataset": "StandardProgramTests",
+    "file": "clever-improving/CleverDataset/StandardProgramTests/evaluation/Problem113.json",
+    "present": true,
+    "schema": "python-reference-evaluation-v1",
+    "complete": true,
+    "target_per_polarity": 20,
+    "positive_count": 20,
+    "negative_count": 20,
+    "evaluation": {
+      "schema": "python-reference-evaluation-v1",
+      "problem_id": 113,
+      "function": "odd_count",
+      "reference_problem_id": 113,
+      "reference_sha256": "8771ce706f8b15b1198dc56aa057e977c0d6819afda6c17f0a0e7ac40bc2b0b4",
+      "reference_mapping_reason": null,
+      "source_cases_sha256": "cb8fadd6578c3b6c334bf95ac62c8d90adad152ff5f3e8d3ebc404ccb7c3b58c",
+      "label_rule": "candidate_output == reference(*deepcopy(inputs)) using Python equality",
+      "lean_output_type_hint": "List String",
+      "value_format": "tagged Python runtime values; decode with export_evaluation.decode",
+      "target_per_polarity": 20,
+      "complete": true,
+      "positive": [
+        {
+          "input_id": "984f3b194983e34406a80ad5cb350ad5c96e563349edc96b5e31a12e647fad6e",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:001",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "29317902a61b8cc7a0a3b52946f6f880c6cd6ae21e358f51418dad26f67028af",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": ""
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:002",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "36aaeaf2150f4555c055319a7b208d688f1e8c6a220c6afd838e795858a84b74",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "0"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:003",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "114031e8d8defa31fa2518ae377203b0c6bdc3037c4d9d4095fb30f8770b6918",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "00"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:004",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "fc246cfd8b51d5eaf6e92de97fa32e738350de9efb58ad38db67d688cdb9686d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "01"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:005",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "b7d2a1231e2eca6adaba35af7d24b58d6c7681cc12cfe5ba957065af969d2542",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "10"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:006",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "7ddd264f727106386083ce0fe7938d2703cc4b9a3e37ffdf226dcf4f53b964f7",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "11"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 2n the str2ng 2 of the 2nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:007",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 2n the str2ng 2 of the 2nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "8e84ac46ed3d6408ddc173ba73aafcd9afb324cfd0d5e4a9adbcc2f76c0ccbff",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "0101"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 2n the str2ng 2 of the 2nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:008",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 2n the str2ng 2 of the 2nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "19bc81b2ce85d6136bd51c1fa401a103de942bd75e26e3d142bcbd12fb44a596",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "1010"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 2n the str2ng 2 of the 2nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:009",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 2n the str2ng 2 of the 2nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "64f3d1daf1489bcbb2601f5ca799f4c22d390e7c2bf7829dd402f838eaa64771",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "2"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:010",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "f357684c477e0cb8cfff89dfcb32960b6a325153aeddc5b26bdef71c87b26822",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "3"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:011",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "b119a7ab8dae51a25de98253a79b0d1ab932f1b52eb19e8664bbeeca4a832a54",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "4"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:012",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "27066c83c1c179d6316c3635db6130aa7503589fa9895a64153fe7dff8d9dde1",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "5"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:013",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "a3187b3f25df67655b26c0e1062cccf584e34f0d7b66844d3ff64322f366e263",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "6"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:014",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "019a6a5da3100d5dcc7fd97b6352c29f55b5c2aebaede7031fb926100ac9de73",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "7"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:015",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "466133d3371384988f4177a460e87ded33319dcf055628f17041f3af47b7a4b4",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "8"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:016",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "b5d30bec7830e6894675f4b51f0fe9d4a23c3ab5b01ab2c34297c547d66e7f43",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "9"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:017",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "e8282b65ae8d56f715e7954704bd6be52c7b77f70009231979532312353b788c",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "12"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:018",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "4fa79ebb1bb1d23bfc89efac5849c6ee0cc27e97acaff0bcbeb6b6d7d93fca01",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "135"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 3n the str3ng 3 of the 3nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:019",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 3n the str3ng 3 of the 3nput."
+              }
+            ]
+          },
+          "expected_label": true
+        },
+        {
+          "input_id": "fdea6548077712ea4183efdf6e16644755b1d4226f610e06c2c1567b9c78cb2c",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "246"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "case_id": "113:positive:020",
+          "candidate_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "expected_label": true
+        }
+      ],
+      "negative": [
+        {
+          "input_id": "984f3b194983e34406a80ad5cb350ad5c96e563349edc96b5e31a12e647fad6e",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:001",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "29317902a61b8cc7a0a3b52946f6f880c6cd6ae21e358f51418dad26f67028af",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": ""
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:002",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "36aaeaf2150f4555c055319a7b208d688f1e8c6a220c6afd838e795858a84b74",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "0"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:003",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "114031e8d8defa31fa2518ae377203b0c6bdc3037c4d9d4095fb30f8770b6918",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "00"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:004",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "fc246cfd8b51d5eaf6e92de97fa32e738350de9efb58ad38db67d688cdb9686d",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "01"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:005",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "b7d2a1231e2eca6adaba35af7d24b58d6c7681cc12cfe5ba957065af969d2542",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "10"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:006",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "7ddd264f727106386083ce0fe7938d2703cc4b9a3e37ffdf226dcf4f53b964f7",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "11"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 2n the str2ng 2 of the 2nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:007",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "8e84ac46ed3d6408ddc173ba73aafcd9afb324cfd0d5e4a9adbcc2f76c0ccbff",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "0101"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 2n the str2ng 2 of the 2nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:008",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "19bc81b2ce85d6136bd51c1fa401a103de942bd75e26e3d142bcbd12fb44a596",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "1010"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 2n the str2ng 2 of the 2nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:009",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "64f3d1daf1489bcbb2601f5ca799f4c22d390e7c2bf7829dd402f838eaa64771",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "2"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:010",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "f357684c477e0cb8cfff89dfcb32960b6a325153aeddc5b26bdef71c87b26822",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "3"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:011",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "b119a7ab8dae51a25de98253a79b0d1ab932f1b52eb19e8664bbeeca4a832a54",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "4"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:012",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "27066c83c1c179d6316c3635db6130aa7503589fa9895a64153fe7dff8d9dde1",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "5"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:013",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "a3187b3f25df67655b26c0e1062cccf584e34f0d7b66844d3ff64322f366e263",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "6"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:014",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "019a6a5da3100d5dcc7fd97b6352c29f55b5c2aebaede7031fb926100ac9de73",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "7"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:015",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "466133d3371384988f4177a460e87ded33319dcf055628f17041f3af47b7a4b4",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "8"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:016",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "b5d30bec7830e6894675f4b51f0fe9d4a23c3ab5b01ab2c34297c547d66e7f43",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "9"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:017",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "e8282b65ae8d56f715e7954704bd6be52c7b77f70009231979532312353b788c",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "12"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 1n the str1ng 1 of the 1nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:018",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "4fa79ebb1bb1d23bfc89efac5849c6ee0cc27e97acaff0bcbeb6b6d7d93fca01",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "135"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 3n the str3ng 3 of the 3nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:019",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        },
+        {
+          "input_id": "fdea6548077712ea4183efdf6e16644755b1d4226f610e06c2c1567b9c78cb2c",
+          "inputs": {
+            "type": "list",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "type": "str",
+                    "value": "246"
+                  }
+                ]
+              }
+            ]
+          },
+          "reference_output": {
+            "type": "list",
+            "items": [
+              {
+                "type": "str",
+                "value": "the number of odd elements 0n the str0ng 0 of the 0nput."
+              }
+            ]
+          },
+          "case_id": "113:negative:020",
+          "candidate_output": {
+            "type": "list",
+            "items": []
+          },
+          "expected_label": false
+        }
+      ],
+      "rejected": []
+    }
+  },
+  "review_notes": [
+    "expected_label is defined by pinned Python reference equality",
+    "generated evaluation labels are not Lean reference proofs",
+    "type-incompatible values must remain UNKNOWN in Lean-based metrics"
+  ],
+  "standard_program": {
+    "dataset": "StandardProgramTests/reference_python",
+    "file": "clever-improving/CleverDataset/StandardProgramTests/reference_python/113.py",
+    "problem_id": 113,
+    "sha256": "3392686da2b40da0f37bfdccf0003954111840902c3ceb50163712c98779a816",
+    "python_source": "def odd_count(lst):\n    \"\"\"Given a list of strings, where each string consists of only digits, return a list.\n    Each element i of the output should be \"the number of odd elements in the\n    string i of the input.\" where all the i's should be replaced by the number\n    of odd digits in the i'th string of the input.\n\n    >>> odd_count(['1234567'])\n    [\"the number of odd elements 4n the str4ng 4 of the 4nput.\"]\n    >>> odd_count(['3',\"11111111\"])\n    [\"the number of odd elements 1n the str1ng 1 of the 1nput.\",\n     \"the number of odd elements 8n the str8ng 8 of the 8nput.\"]\n    \"\"\"\n    res = []\n    for arr in lst:\n        n = sum(int(d) % 2 == 1 for d in arr)\n        res.append(\n            \"the number of odd elements \"\n            + str(n)\n            + \"n the str\"\n            + str(n)\n            + \"ng \"\n            + str(n)\n            + \" of the \"\n            + str(n)\n            + \"nput.\"\n        )\n    return res\n",
+    "mapping_reason": null
+  }
+}
